@@ -51,6 +51,58 @@ const EMPTY_JOB: Omit<Job, "id" | "dateAdded"> = {
   dateApplied: "", salary: "", requirements: "", notes: "",
 };
 
+// ─── APPS SCRIPT CODE ────────────────────────────────────────────────────────
+
+const APPS_SCRIPT_CODE = `const HEADERS = ['ID','Perusahaan','Posisi','Link','Lokasi','Status','Tgl Tambah','Tgl Apply','Gaji','Catatan'];
+
+function getSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName('Jobs');
+  if (!sheet) sheet = ss.insertSheet('Jobs');
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(HEADERS);
+    sheet.getRange(1,1,1,HEADERS.length).setFontWeight('bold');
+  }
+  return sheet;
+}
+
+function findRow(sheet, id) {
+  const data = sheet.getDataRange().getValues();
+  for (let i = 1; i < data.length; i++) if (data[i][0] === id) return i + 1;
+  return -1;
+}
+
+function toRow(j) {
+  return [j.id,j.company,j.role,j.url,j.location,j.status,j.dateAdded,j.dateApplied,j.salary,j.notes];
+}
+
+function doPost(e) {
+  try {
+    const d = JSON.parse(e.postData.contents);
+    const sheet = getSheet();
+    if (d.action === 'add') {
+      sheet.appendRow(toRow(d.job));
+    } else if (d.action === 'update') {
+      const row = findRow(sheet, d.job.id);
+      if (row > 0) sheet.getRange(row,1,1,10).setValues([toRow(d.job)]);
+    } else if (d.action === 'delete') {
+      const row = findRow(sheet, d.id);
+      if (row > 0) sheet.deleteRow(row);
+    } else if (d.action === 'sync_all') {
+      const last = sheet.getLastRow();
+      if (last > 1) sheet.deleteRows(2, last - 1);
+      d.jobs.forEach(j => sheet.appendRow(toRow(j)));
+    }
+    return ContentService.createTextOutput(JSON.stringify({ok:true})).setMimeType(ContentService.MimeType.JSON);
+  } catch(err) {
+    return ContentService.createTextOutput(JSON.stringify({ok:false,error:err.toString()})).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doGet() {
+  return ContentService.createTextOutput(JSON.stringify({ok:true})).setMimeType(ContentService.MimeType.JSON);
+}`;
+
 // ─── INTERVIEW QUESTION BANK ─────────────────────────────────────────────────
 
 const QUESTION_BANK: Array<{ category: string; triggers: string[]; questions: string[] }> = [
@@ -79,7 +131,7 @@ const QUESTION_BANK: Array<{ category: string; triggers: string[]; questions: st
   },
   {
     category: "SOC 2",
-    triggers: ["soc 2", "soc2", "soc2", "trust service", "aicpa", "type 1", "type 2", "availability criteria", "confidentiality"],
+    triggers: ["soc 2", "soc2", "trust service", "aicpa", "type 1", "type 2", "availability criteria", "confidentiality"],
     questions: [
       "Jelaskan perbedaan SOC 2 Type 1 dan Type 2. Kapan klien harus memilih yang mana?",
       "Sebutkan 5 Trust Service Criteria (TSC) dan jelaskan Availability criteria secara mendalam.",
@@ -97,7 +149,7 @@ const QUESTION_BANK: Array<{ category: string; triggers: string[]; questions: st
       "Bagaimana kamu menentukan risk appetite dan risk tolerance sebuah organisasi?",
       "Walk me through cara kamu membangun risk register dari awal untuk sebuah perusahaan teknologi.",
       "Apa yang kamu lakukan jika risk owner menolak mengimplementasikan kontrol yang kamu rekomendasikan?",
-      "Jelaskan 4 strategi risk treatment (reduce, remove, transfer, accept) dan berikan contoh kapan masing-masing tepat digunakan.",
+      "Jelaskan 4 strategi risk treatment (reduce, remove, transfer, accept) dan contoh kapan masing-masing tepat.",
     ],
   },
   {
@@ -110,7 +162,6 @@ const QUESTION_BANK: Array<{ category: string; triggers: string[]; questions: st
       "Jelaskan kriteria SACS (Sufficient, Appropriate, Competent, Corroborative) untuk audit evidence.",
       "Bagaimana cara mendokumentasikan temuan audit yang baik? Apa komponen wajib dalam sebuah finding?",
       "Apa yang dimaksud audit opinion? Kapan kamu mengeluarkan qualified vs adverse opinion?",
-      "Bagaimana kamu menilai materiality sebuah temuan?",
     ],
   },
   {
@@ -137,13 +188,13 @@ const QUESTION_BANK: Array<{ category: string; triggers: string[]; questions: st
   },
   {
     category: "Cybersecurity Technical",
-    triggers: ["cybersecurity", "cyber security", "information security", "vulnerability", "penetration test", "pentest", "vapt", "siem", "log management", "monitoring", "incident response", "patch management", "encryption", "firewall", "network security", "dlp", "endpoint"],
+    triggers: ["cybersecurity", "cyber security", "information security", "vulnerability", "penetration test", "pentest", "vapt", "siem", "log management", "monitoring", "incident response", "patch management", "encryption", "firewall", "network security"],
     questions: [
       "Dengan background cybersecurity kamu, bagaimana kamu mengaudit vulnerability management process?",
       "Bagaimana cara mengaudit incident response plan? Apa yang kamu test dan verifikasi?",
       "Jelaskan cara mengevaluasi efektivitas SIEM dan logging controls sebuah organisasi.",
       "Apa yang kamu periksa saat mengaudit patch management — termasuk critical systems?",
-      "Bagaimana kamu menilai kecukupan network security controls (firewall, segmentation, etc)?",
+      "Bagaimana kamu menilai kecukupan network security controls (firewall, segmentation, dll)?",
       "Ceritakan pengalamanmu di cybersecurity dan bagaimana skill itu membuat kamu menjadi auditor yang lebih baik.",
     ],
   },
@@ -151,7 +202,7 @@ const QUESTION_BANK: Array<{ category: string; triggers: string[]; questions: st
     category: "GRC & Compliance",
     triggers: ["grc", "governance", "compliance", "regulatory", "regulation", "policy", "procedure", "framework", "risk governance", "internal control"],
     questions: [
-      "Apa yang dimaksud GRC dan bagaimana ketiga elemen tersebut saling berhubungi dalam sebuah organisasi?",
+      "Apa yang dimaksud GRC dan bagaimana ketiga elemen tersebut saling berhubungan dalam sebuah organisasi?",
       "Bagaimana kamu membantu organisasi membangun compliance program dari awal?",
       "Jelaskan pengalamanmu dalam mengelola multiple regulatory requirements secara bersamaan.",
       "Bagaimana cara membuat policy yang efektif, bisa diimplementasikan, dan mudah di-audit?",
@@ -171,7 +222,7 @@ const QUESTION_BANK: Array<{ category: string; triggers: string[]; questions: st
   },
   {
     category: "Fintech / Perbankan / OJK",
-    triggers: ["fintech", "bank", "banking", "financial", "payment", "ojk", "bi", "lending", "insurance", "financial services", "pci dss", "swift", "pojk", "bpjs", "dana", "gopay", "ovo"],
+    triggers: ["fintech", "bank", "banking", "financial", "payment", "ojk", "lending", "insurance", "financial services", "pci dss", "pojk"],
     questions: [
       "Apa regulasi OJK yang paling relevan untuk IT risk management di sektor keuangan Indonesia?",
       "Bagaimana POJK mengatur IT audit di lembaga keuangan? POJK mana yang kamu ketahui?",
@@ -216,14 +267,12 @@ function generateQuestions(requirements: string, role: string): QuestionGroup[] 
     }
   }
 
-  // Always add behavioral
   const behavioral = QUESTION_BANK.find((e) => e.triggers.length === 0);
   if (behavioral) result.push({ category: behavioral.category, questions: behavioral.questions });
 
-  // If only behavioral matched, add generic audit questions too
   if (result.length === 1) {
-    const generic = QUESTION_BANK.find((e) => e.category === "Pertanyaan Umum IT Auditor");
     const auditProcess = QUESTION_BANK.find((e) => e.category === "Audit Process & Evidence");
+    const generic = QUESTION_BANK.find((e) => e.category === "Pertanyaan Umum IT Auditor");
     if (auditProcess) result.unshift({ category: auditProcess.category, questions: auditProcess.questions });
     if (generic) result.unshift({ category: generic.category, questions: generic.questions });
   }
@@ -241,12 +290,8 @@ function extractKeywords(text: string): string[] {
     "akan", "dapat", "harus", "bisa", "serta", "dalam", "pada", "ini", "itu",
     "as", "by", "from", "this", "that", "we", "you", "our", "your", "they",
   ]);
-
   return [...new Set(
-    text
-      .toLowerCase()
-      .replace(/[^a-z0-9\s\-\/]/g, " ")
-      .split(/\s+/)
+    text.toLowerCase().replace(/[^a-z0-9\s\-\/]/g, " ").split(/\s+/)
       .filter((w) => w.length > 3 && !stopWords.has(w))
   )];
 }
@@ -263,13 +308,8 @@ function matchKeywords(cv: string, requirements: string) {
 
 function BibleVerse() {
   const [idx, setIdx] = useState(0);
-
-  useEffect(() => {
-    setIdx(Math.floor(Math.random() * VERSES.length));
-  }, []);
-
+  useEffect(() => { setIdx(Math.floor(Math.random() * VERSES.length)); }, []);
   const verse = VERSES[idx];
-
   return (
     <div className="rounded-2xl border border-indigo-200 bg-gradient-to-r from-indigo-600 to-blue-600 p-6 text-white shadow-md">
       <p className="text-xs font-semibold uppercase tracking-widest text-indigo-200">✝ Daily Reminder</p>
@@ -300,6 +340,14 @@ export default function JobTracker() {
   const [questionResult, setQuestionResult] = useState<{ jobId: string; groups: QuestionGroup[] } | null>(null);
   const [practicedQuestions, setPracticedQuestions] = useState<string[]>([]);
 
+  // Sheets integration state
+  const [sheetsUrl, setSheetsUrl] = useState("");
+  const [sheetsUrlInput, setSheetsUrlInput] = useState("");
+  const [showSheetsSetup, setShowSheetsSetup] = useState(false);
+  const [showScriptCode, setShowScriptCode] = useState(false);
+  const [syncStatus, setSyncStatus] = useState<"idle" | "syncing" | "ok" | "error">("idle");
+  const [codeCopied, setCodeCopied] = useState(false);
+
   useEffect(() => {
     try {
       const stored = localStorage.getItem("polaris-jobs");
@@ -308,6 +356,8 @@ export default function JobTracker() {
       if (storedCv) setCv(storedCv);
       const storedPracticed = localStorage.getItem("polaris-practiced");
       if (storedPracticed) setPracticedQuestions(JSON.parse(storedPracticed));
+      const storedSheets = localStorage.getItem("polaris-sheets-url");
+      if (storedSheets) { setSheetsUrl(storedSheets); setSheetsUrlInput(storedSheets); }
     } catch { /* ignore */ }
   }, []);
 
@@ -322,6 +372,36 @@ export default function JobTracker() {
     setTimeout(() => setCvSaved(false), 2000);
   }
 
+  function saveSheetsUrl() {
+    const url = sheetsUrlInput.trim();
+    localStorage.setItem("polaris-sheets-url", url);
+    setSheetsUrl(url);
+    setShowSheetsSetup(false);
+  }
+
+  function disconnectSheets() {
+    localStorage.removeItem("polaris-sheets-url");
+    setSheetsUrl("");
+    setSheetsUrlInput("");
+  }
+
+  async function syncToSheets(payload: object) {
+    if (!sheetsUrl) return;
+    setSyncStatus("syncing");
+    try {
+      await fetch(sheetsUrl, {
+        method: "POST",
+        body: JSON.stringify(payload),
+        headers: { "Content-Type": "text/plain" },
+      });
+      setSyncStatus("ok");
+      setTimeout(() => setSyncStatus("idle"), 3000);
+    } catch {
+      setSyncStatus("error");
+      setTimeout(() => setSyncStatus("idle"), 5000);
+    }
+  }
+
   function addJob() {
     if (!form.company || !form.role) return;
     const newJob: Job = {
@@ -329,45 +409,47 @@ export default function JobTracker() {
       id: crypto.randomUUID(),
       dateAdded: new Date().toISOString().split("T")[0],
     };
-    saveJobs([newJob, ...jobs]);
+    const updated = [newJob, ...jobs];
+    saveJobs(updated);
+    syncToSheets({ action: "add", job: newJob });
     setForm(EMPTY_JOB);
     setShowForm(false);
   }
 
   function updateStatus(id: string, status: Status) {
-    saveJobs(jobs.map((j) => (j.id === id ? { ...j, status } : j)));
+    const updated = jobs.map((j) => (j.id === id ? { ...j, status } : j));
+    saveJobs(updated);
+    const job = updated.find((j) => j.id === id);
+    if (job) syncToSheets({ action: "update", job });
   }
 
   function deleteJob(id: string) {
     saveJobs(jobs.filter((j) => j.id !== id));
+    syncToSheets({ action: "delete", id });
     if (expanded === id) setExpanded(null);
     if (matchResult?.jobId === id) setMatchResult(null);
     if (questionResult?.jobId === id) setQuestionResult(null);
   }
 
   function updateJobField(id: string, field: keyof Job, value: string) {
-    saveJobs(jobs.map((j) => (j.id === id ? { ...j, [field]: value } : j)));
+    const updated = jobs.map((j) => (j.id === id ? { ...j, [field]: value } : j));
+    saveJobs(updated);
+  }
+
+  function syncAll() {
+    syncToSheets({ action: "sync_all", jobs });
   }
 
   function runMatch(job: Job) {
-    if (!cv.trim()) {
-      alert("CV kamu belum diisi. Buka panel CV dulu dan paste CV kamu.");
-      return;
-    }
-    if (!job.requirements.trim()) {
-      alert("Requirements untuk job ini belum diisi. Expand job-nya dan isi bagian Requirements.");
-      return;
-    }
+    if (!cv.trim()) { alert("CV kamu belum diisi. Buka panel CV dulu dan paste CV kamu."); return; }
+    if (!job.requirements.trim()) { alert("Requirements untuk job ini belum diisi."); return; }
     const result = matchKeywords(cv, job.requirements);
     setMatchResult({ jobId: job.id, ...result });
     setExpanded(job.id);
   }
 
   function runQuestions(job: Job) {
-    if (questionResult?.jobId === job.id) {
-      setQuestionResult(null);
-      return;
-    }
+    if (questionResult?.jobId === job.id) { setQuestionResult(null); return; }
     const groups = generateQuestions(job.requirements, job.role);
     setQuestionResult({ jobId: job.id, groups });
     setExpanded(job.id);
@@ -379,6 +461,12 @@ export default function JobTracker() {
       : [...practicedQuestions, q];
     setPracticedQuestions(updated);
     localStorage.setItem("polaris-practiced", JSON.stringify(updated));
+  }
+
+  function copyScript() {
+    navigator.clipboard.writeText(APPS_SCRIPT_CODE);
+    setCodeCopied(true);
+    setTimeout(() => setCodeCopied(false), 2000);
   }
 
   const filtered = useMemo(() =>
@@ -400,7 +488,6 @@ export default function JobTracker() {
       subtitle="Track semua lamaran kerja kamu — dari wishlist sampai offer, lengkap dengan cek kecocokan CV dan pertanyaan interview."
       titleClassName="text-4xl"
     >
-      {/* ── Bible Verse ── */}
       <BibleVerse />
 
       {/* ── Stats ── */}
@@ -419,8 +506,144 @@ export default function JobTracker() {
         ))}
       </div>
 
+      {/* ── Google Sheets Sync ── */}
+      <div className="mt-6 rounded-2xl border border-emerald-200 bg-white shadow-sm overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-4">
+          <div className="flex items-center gap-3">
+            <span className="text-lg">📊</span>
+            <div>
+              <p className="font-semibold text-slate-800">Google Sheets Sync</p>
+              <p className="text-xs text-slate-400">
+                {sheetsUrl
+                  ? "Setiap job yang ditambah/diupdate/dihapus langsung sync ke spreadsheet kamu"
+                  : "Hubungkan ke spreadsheet supaya data tersimpan juga di Google Sheets"}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            {sheetsUrl && (
+              <>
+                <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                  syncStatus === "syncing" ? "bg-blue-100 text-blue-700 animate-pulse" :
+                  syncStatus === "ok"      ? "bg-green-100 text-green-700" :
+                  syncStatus === "error"   ? "bg-red-100 text-red-600" :
+                  "bg-emerald-100 text-emerald-700"
+                }`}>
+                  {syncStatus === "syncing" ? "⏳ Syncing..." :
+                   syncStatus === "ok"      ? "✓ Synced" :
+                   syncStatus === "error"   ? "✗ Error" :
+                   "🟢 Connected"}
+                </span>
+                <button
+                  onClick={syncAll}
+                  className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition"
+                >
+                  Sync Semua
+                </button>
+              </>
+            )}
+            <button
+              onClick={() => setShowSheetsSetup((p) => !p)}
+              className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-50 transition"
+            >
+              {sheetsUrl ? "Atur" : "Setup"} {showSheetsSetup ? "▲" : "▼"}
+            </button>
+          </div>
+        </div>
+
+        {showSheetsSetup && (
+          <div className="border-t border-slate-100 p-5 space-y-4 bg-slate-50">
+            {/* URL input */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-500 mb-1">Apps Script Web App URL</label>
+              <div className="flex gap-2">
+                <input
+                  value={sheetsUrlInput}
+                  onChange={(e) => setSheetsUrlInput(e.target.value)}
+                  placeholder="https://script.google.com/macros/s/..."
+                  className="flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-emerald-400 focus:outline-none font-mono"
+                />
+                <button
+                  onClick={saveSheetsUrl}
+                  disabled={!sheetsUrlInput.trim()}
+                  className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-40 transition"
+                >
+                  Hubungkan
+                </button>
+                {sheetsUrl && (
+                  <button
+                    onClick={disconnectSheets}
+                    className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-100 transition"
+                  >
+                    Putus
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Setup guide */}
+            <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+              <button
+                onClick={() => setShowScriptCode((p) => !p)}
+                className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-slate-50 transition"
+              >
+                <p className="text-sm font-semibold text-slate-700">📋 Cara setup (sekali saja)</p>
+                <span className="text-slate-400 text-xs">{showScriptCode ? "▲ Tutup" : "▼ Lihat langkah"}</span>
+              </button>
+              {showScriptCode && (
+                <div className="border-t border-slate-100 p-4 space-y-3">
+                  <ol className="space-y-2 text-sm text-slate-600">
+                    <li className="flex gap-2">
+                      <span className="shrink-0 w-5 h-5 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center font-bold">1</span>
+                      <span>Buka <a href="https://docs.google.com/spreadsheets/d/1vwJq-WBnVFcwPv8shRcHLoVcX7s2d05suKqfCTOpUMc/edit" target="_blank" rel="noopener noreferrer" className="text-indigo-600 underline font-semibold">spreadsheet kamu ↗</a> → klik menu <strong>Extensions → Apps Script</strong></span>
+                    </li>
+                    <li className="flex gap-2">
+                      <span className="shrink-0 w-5 h-5 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center font-bold">2</span>
+                      <span>Hapus semua kode yang ada, lalu paste kode di bawah ini</span>
+                    </li>
+                    <li className="flex gap-2">
+                      <span className="shrink-0 w-5 h-5 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center font-bold">3</span>
+                      <span>Klik tombol <strong>Save</strong> (ikon floppy disk atau Ctrl+S)</span>
+                    </li>
+                    <li className="flex gap-2">
+                      <span className="shrink-0 w-5 h-5 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center font-bold">4</span>
+                      <span>Klik <strong>Deploy → New deployment</strong> → pilih type <strong>Web app</strong> → Execute as: <strong>Me</strong> → Who has access: <strong>Anyone</strong> → klik <strong>Deploy</strong></span>
+                    </li>
+                    <li className="flex gap-2">
+                      <span className="shrink-0 w-5 h-5 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center font-bold">5</span>
+                      <span>Copy URL yang muncul (mulai dengan <code className="bg-slate-100 px-1 rounded text-xs">https://script.google.com/macros/s/...</code>), paste di field di atas → klik <strong>Hubungkan</strong></span>
+                    </li>
+                  </ol>
+
+                  <div className="mt-3">
+                    <div className="flex items-center justify-between mb-2">
+                      <p className="text-xs font-semibold text-slate-500">Kode Apps Script</p>
+                      <button
+                        onClick={copyScript}
+                        className={`rounded-full px-3 py-1 text-xs font-semibold transition ${codeCopied ? "bg-green-500 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
+                      >
+                        {codeCopied ? "✓ Disalin!" : "Copy kode"}
+                      </button>
+                    </div>
+                    <pre className="rounded-xl bg-slate-900 text-green-300 p-4 text-[11px] leading-5 overflow-x-auto font-mono whitespace-pre">
+                      {APPS_SCRIPT_CODE}
+                    </pre>
+                  </div>
+
+                  <div className="rounded-lg bg-amber-50 border border-amber-100 p-3">
+                    <p className="text-xs text-amber-800">
+                      <strong>Catatan:</strong> Saat deploy, Google akan minta izin untuk mengakses spreadsheet — klik Allow. Data hanya dikirim ke spreadsheet kamu sendiri. Setelah connect, setiap tambah/update/hapus job akan otomatis sync ke sheet baru bernama "Jobs".
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
       {/* ── CV Panel ── */}
-      <div className="mt-6 rounded-2xl border border-blue-200 bg-white shadow-sm overflow-hidden">
+      <div className="mt-4 rounded-2xl border border-blue-200 bg-white shadow-sm overflow-hidden">
         <button
           onClick={() => setShowCvPanel((p) => !p)}
           className="w-full flex items-center justify-between px-6 py-4 hover:bg-slate-50 transition-colors text-left"
@@ -439,12 +662,9 @@ export default function JobTracker() {
             <span className="text-slate-400">{showCvPanel ? "▲" : "▼"}</span>
           </div>
         </button>
-
         {showCvPanel && (
           <div className="border-t border-slate-100 p-5">
-            <p className="text-xs text-slate-500 mb-3">
-              Paste isi CV kamu di sini (copy dari Word/PDF). Dipakai untuk cek kecocokan keyword dengan requirements job.
-            </p>
+            <p className="text-xs text-slate-500 mb-3">Paste isi CV kamu (copy dari Word/PDF). Dipakai untuk cek kecocokan keyword dengan requirements job.</p>
             <textarea
               value={cv}
               onChange={(e) => setCv(e.target.value)}
@@ -459,9 +679,7 @@ export default function JobTracker() {
               >
                 {cvSaved ? "✓ Tersimpan!" : "Simpan CV"}
               </button>
-              {cv.trim() && (
-                <p className="text-xs text-slate-400">{cv.trim().split(/\s+/).length} kata</p>
-              )}
+              {cv.trim() && <p className="text-xs text-slate-400">{cv.trim().split(/\s+/).length} kata</p>}
             </div>
           </div>
         )}
@@ -475,9 +693,7 @@ export default function JobTracker() {
               key={s}
               onClick={() => setFilterStatus(s)}
               className={`rounded-full px-4 py-1.5 text-xs font-semibold capitalize transition-all ${
-                filterStatus === s
-                  ? "bg-indigo-600 text-white shadow-sm"
-                  : "border border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
+                filterStatus === s ? "bg-indigo-600 text-white shadow-sm" : "border border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
               }`}
             >
               {s === "all" ? `Semua (${jobs.length})` : `${STATUS_CONFIG[s].label} (${jobs.filter(j => j.status === s).length})`}
@@ -499,60 +715,35 @@ export default function JobTracker() {
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <label className="block text-xs font-semibold text-slate-500 mb-1">Perusahaan *</label>
-              <input
-                value={form.company}
-                onChange={(e) => setForm((f) => ({ ...f, company: e.target.value }))}
-                placeholder="Nama perusahaan"
-                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-indigo-400 focus:outline-none"
-              />
+              <input value={form.company} onChange={(e) => setForm((f) => ({ ...f, company: e.target.value }))}
+                placeholder="Nama perusahaan" className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-indigo-400 focus:outline-none" />
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-500 mb-1">Posisi *</label>
-              <input
-                value={form.role}
-                onChange={(e) => setForm((f) => ({ ...f, role: e.target.value }))}
-                placeholder="IT Auditor, GRC Analyst, ..."
-                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-indigo-400 focus:outline-none"
-              />
+              <input value={form.role} onChange={(e) => setForm((f) => ({ ...f, role: e.target.value }))}
+                placeholder="IT Auditor, GRC Analyst, ..." className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-indigo-400 focus:outline-none" />
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-500 mb-1">Link Job</label>
-              <input
-                value={form.url}
-                onChange={(e) => setForm((f) => ({ ...f, url: e.target.value }))}
-                placeholder="https://linkedin.com/jobs/..."
-                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-indigo-400 focus:outline-none"
-              />
+              <input value={form.url} onChange={(e) => setForm((f) => ({ ...f, url: e.target.value }))}
+                placeholder="https://linkedin.com/jobs/..." className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-indigo-400 focus:outline-none" />
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-500 mb-1">Lokasi</label>
-              <input
-                value={form.location}
-                onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}
-                placeholder="Jakarta / Remote / Hybrid"
-                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-indigo-400 focus:outline-none"
-              />
+              <input value={form.location} onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}
+                placeholder="Jakarta / Remote / Hybrid" className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-indigo-400 focus:outline-none" />
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-500 mb-1">Status</label>
-              <select
-                value={form.status}
-                onChange={(e) => setForm((f) => ({ ...f, status: e.target.value as Status }))}
-                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-indigo-400 focus:outline-none"
-              >
-                {Object.entries(STATUS_CONFIG).map(([k, v]) => (
-                  <option key={k} value={k}>{v.label}</option>
-                ))}
+              <select value={form.status} onChange={(e) => setForm((f) => ({ ...f, status: e.target.value as Status }))}
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-indigo-400 focus:outline-none">
+                {Object.entries(STATUS_CONFIG).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
               </select>
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-500 mb-1">Estimasi Gaji</label>
-              <input
-                value={form.salary}
-                onChange={(e) => setForm((f) => ({ ...f, salary: e.target.value }))}
-                placeholder="Rp 8–12 juta / bulan"
-                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-indigo-400 focus:outline-none"
-              />
+              <input value={form.salary} onChange={(e) => setForm((f) => ({ ...f, salary: e.target.value }))}
+                placeholder="Rp 8–12 juta / bulan" className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-indigo-400 focus:outline-none" />
             </div>
           </div>
           <div className="mt-3">
@@ -560,36 +751,23 @@ export default function JobTracker() {
               Requirements / Job Description
               <span className="ml-1 text-indigo-500">(paste dari job posting — untuk keyword matching & generate pertanyaan)</span>
             </label>
-            <textarea
-              value={form.requirements}
-              onChange={(e) => setForm((f) => ({ ...f, requirements: e.target.value }))}
-              placeholder="Paste requirements atau job description dari postingan..."
-              rows={5}
-              className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm focus:border-indigo-400 focus:outline-none resize-y"
-            />
+            <textarea value={form.requirements} onChange={(e) => setForm((f) => ({ ...f, requirements: e.target.value }))}
+              placeholder="Paste requirements atau job description dari postingan..." rows={5}
+              className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm focus:border-indigo-400 focus:outline-none resize-y" />
           </div>
           <div className="mt-3">
             <label className="block text-xs font-semibold text-slate-500 mb-1">Catatan Pribadi</label>
-            <textarea
-              value={form.notes}
-              onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
-              placeholder="Kenapa tertarik, siapa kontak di sana, hal yang perlu dipersiapkan, dll."
-              rows={3}
-              className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm focus:border-indigo-400 focus:outline-none resize-y"
-            />
+            <textarea value={form.notes} onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
+              placeholder="Kenapa tertarik, siapa kontak di sana, hal yang perlu dipersiapkan, dll." rows={3}
+              className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm focus:border-indigo-400 focus:outline-none resize-y" />
           </div>
           <div className="mt-4 flex gap-3">
-            <button
-              onClick={addJob}
-              disabled={!form.company || !form.role}
-              className="rounded-full bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed transition"
-            >
+            <button onClick={addJob} disabled={!form.company || !form.role}
+              className="rounded-full bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed transition">
               Simpan Job
             </button>
-            <button
-              onClick={() => { setShowForm(false); setForm(EMPTY_JOB); }}
-              className="rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-500 hover:bg-slate-50 transition"
-            >
+            <button onClick={() => { setShowForm(false); setForm(EMPTY_JOB); }}
+              className="rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-500 hover:bg-slate-50 transition">
               Batal
             </button>
           </div>
@@ -617,87 +795,50 @@ export default function JobTracker() {
           const doneQs = questions ? questions.flatMap((g) => g.questions).filter((q) => practicedQuestions.includes(q)).length : 0;
 
           return (
-            <div
-              key={job.id}
-              className={`rounded-2xl border bg-white shadow-sm overflow-hidden transition-all ${isOpen ? "border-indigo-300 ring-1 ring-indigo-100" : "border-blue-200"}`}
-            >
-              {/* ── Job Header ── */}
+            <div key={job.id} className={`rounded-2xl border bg-white shadow-sm overflow-hidden transition-all ${isOpen ? "border-indigo-300 ring-1 ring-indigo-100" : "border-blue-200"}`}>
+              {/* Job Header */}
               <div className="flex items-center gap-4 p-5">
-                <div
-                  className="flex-1 min-w-0 cursor-pointer"
-                  onClick={() => setExpanded(isOpen ? null : job.id)}
-                >
+                <div className="flex-1 min-w-0 cursor-pointer" onClick={() => setExpanded(isOpen ? null : job.id)}>
                   <div className="flex flex-wrap items-center gap-2 mb-1">
-                    <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${st.bg} ${st.color}`}>
-                      {st.label}
-                    </span>
-                    {job.location && (
-                      <span className="text-xs text-slate-400">📍 {job.location}</span>
-                    )}
-                    {job.salary && (
-                      <span className="text-xs text-slate-400">💰 {job.salary}</span>
-                    )}
+                    <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${st.bg} ${st.color}`}>{st.label}</span>
+                    {job.location && <span className="text-xs text-slate-400">📍 {job.location}</span>}
+                    {job.salary && <span className="text-xs text-slate-400">💰 {job.salary}</span>}
                     <span className="text-xs text-slate-300">{job.dateAdded}</span>
                   </div>
                   <p className="font-bold text-slate-800">{job.role}</p>
                   <p className="text-sm text-slate-500">{job.company}</p>
                 </div>
-
                 <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end">
                   {job.url && (
-                    <a
-                      href={job.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="rounded-full border border-blue-200 bg-white px-3 py-1.5 text-xs font-semibold text-indigo-600 hover:bg-indigo-50 transition"
-                      onClick={(e) => e.stopPropagation()}
-                    >
+                    <a href={job.url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}
+                      className="rounded-full border border-blue-200 bg-white px-3 py-1.5 text-xs font-semibold text-indigo-600 hover:bg-indigo-50 transition">
                       Buka Job ↗
                     </a>
                   )}
-                  <button
-                    onClick={() => runMatch(job)}
-                    className="rounded-full bg-indigo-100 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-200 transition"
-                    title="Cek kecocokan CV dengan requirements"
-                  >
+                  <button onClick={() => runMatch(job)}
+                    className="rounded-full bg-indigo-100 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-200 transition">
                     🔍 Cek CV
                   </button>
-                  <button
-                    onClick={() => runQuestions(job)}
-                    className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
-                      questions
-                        ? "bg-amber-500 text-white hover:bg-amber-600"
-                        : "bg-amber-100 text-amber-700 hover:bg-amber-200"
-                    }`}
-                    title="Generate kemungkinan pertanyaan interview berdasarkan job ini"
-                  >
+                  <button onClick={() => runQuestions(job)}
+                    className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${questions ? "bg-amber-500 text-white hover:bg-amber-600" : "bg-amber-100 text-amber-700 hover:bg-amber-200"}`}>
                     💬 Prep Questions
                   </button>
-                  <button
-                    onClick={() => setExpanded(isOpen ? null : job.id)}
-                    className="text-slate-400 px-1"
-                  >
+                  <button onClick={() => setExpanded(isOpen ? null : job.id)} className="text-slate-400 px-1">
                     {isOpen ? "▲" : "▼"}
                   </button>
                 </div>
               </div>
 
-              {/* ── Expanded Detail ── */}
+              {/* Expanded Detail */}
               {isOpen && (
                 <div className="border-t border-slate-100 p-5 bg-slate-50 space-y-5">
-
                   {/* Status updater */}
                   <div>
                     <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Update Status</p>
                     <div className="flex flex-wrap gap-2">
                       {(Object.entries(STATUS_CONFIG) as [Status, typeof STATUS_CONFIG[Status]][]).map(([k, v]) => (
-                        <button
-                          key={k}
-                          onClick={() => updateStatus(job.id, k)}
-                          className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-all ${
-                            job.status === k ? `${v.bg} ${v.color}` : "border-slate-200 bg-white text-slate-500 hover:bg-slate-100"
-                          }`}
-                        >
+                        <button key={k} onClick={() => updateStatus(job.id, k)}
+                          className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-all ${job.status === k ? `${v.bg} ${v.color}` : "border-slate-200 bg-white text-slate-500 hover:bg-slate-100"}`}>
                           {v.label}
                         </button>
                       ))}
@@ -718,7 +859,6 @@ export default function JobTracker() {
                           {match.total === 0 ? "N/A" : `${Math.round((match.found.length / match.total) * 100)}% match`}
                         </span>
                       </div>
-
                       {match.total === 0 ? (
                         <p className="text-xs text-slate-400">Requirements belum diisi untuk job ini.</p>
                       ) : (
@@ -727,33 +867,25 @@ export default function JobTracker() {
                             <p className="text-xs font-semibold text-green-600 mb-2">✅ Ada di CV ({match.found.length})</p>
                             <div className="flex flex-wrap gap-1.5">
                               {match.found.length > 0
-                                ? match.found.map((kw) => (
-                                    <span key={kw} className="rounded-full bg-green-50 border border-green-200 px-2.5 py-0.5 text-xs text-green-700">{kw}</span>
-                                  ))
-                                : <span className="text-xs text-slate-400">Tidak ada keyword yang match</span>
-                              }
+                                ? match.found.map((kw) => <span key={kw} className="rounded-full bg-green-50 border border-green-200 px-2.5 py-0.5 text-xs text-green-700">{kw}</span>)
+                                : <span className="text-xs text-slate-400">Tidak ada keyword yang match</span>}
                             </div>
                           </div>
                           <div>
                             <p className="text-xs font-semibold text-red-600 mb-2">❌ Tidak ada di CV ({match.missing.length})</p>
                             <div className="flex flex-wrap gap-1.5">
                               {match.missing.length > 0
-                                ? match.missing.map((kw) => (
-                                    <span key={kw} className="rounded-full bg-red-50 border border-red-200 px-2.5 py-0.5 text-xs text-red-700">{kw}</span>
-                                  ))
-                                : <span className="text-xs text-green-600 font-semibold">Semua keyword ada ✓</span>
-                              }
+                                ? match.missing.map((kw) => <span key={kw} className="rounded-full bg-red-50 border border-red-200 px-2.5 py-0.5 text-xs text-red-700">{kw}</span>)
+                                : <span className="text-xs text-green-600 font-semibold">Semua keyword ada ✓</span>}
                             </div>
                           </div>
                         </div>
                       )}
-
                       {match.missing.length > 0 && (
                         <div className="mt-3 rounded-lg bg-amber-50 border border-amber-100 p-3">
                           <p className="text-xs font-semibold text-amber-700 mb-1">💡 Tips</p>
                           <p className="text-xs text-amber-800">
-                            Keyword yang tidak ada di CV tapi ada di requirements — kalau kamu punya pengalaman relevan,
-                            coba tambahkan ke CV dengan bahasa yang sesuai. Jangan tambahkan yang tidak benar-benar kamu kuasai.
+                            Keyword yang tidak ada di CV tapi ada di requirements — kalau kamu punya pengalaman relevan, coba tambahkan ke CV. Jangan tambahkan yang tidak benar-benar kamu kuasai.
                           </p>
                         </div>
                       )}
@@ -765,45 +897,25 @@ export default function JobTracker() {
                     <div className="rounded-xl border border-amber-200 bg-white p-4">
                       <div className="flex items-center justify-between mb-1">
                         <p className="text-sm font-bold text-slate-800">💬 Kemungkinan Pertanyaan Interview</p>
-                        <span className={`rounded-full px-3 py-1 text-xs font-bold ${
-                          doneQs === totalQs && totalQs > 0 ? "bg-green-100 text-green-700" : "bg-amber-100 text-amber-700"
-                        }`}>
+                        <span className={`rounded-full px-3 py-1 text-xs font-bold ${doneQs === totalQs && totalQs > 0 ? "bg-green-100 text-green-700" : "bg-amber-100 text-amber-700"}`}>
                           {doneQs}/{totalQs} dipraktikkan
                         </span>
                       </div>
-                      <p className="text-xs text-slate-400 mb-4">
-                        Dihasilkan berdasarkan requirements job ini. Centang setiap pertanyaan setelah kamu berlatih menjawabnya.
-                      </p>
-
+                      <p className="text-xs text-slate-400 mb-4">Dihasilkan berdasarkan requirements job ini. Centang setelah kamu berlatih menjawabnya.</p>
                       <div className="space-y-5">
                         {questions.map((group) => (
                           <div key={group.category}>
                             <p className="text-xs font-bold uppercase tracking-wider text-amber-600 mb-2 flex items-center gap-2">
-                              <span className="h-px flex-1 bg-amber-100" />
-                              {group.category}
-                              <span className="h-px flex-1 bg-amber-100" />
+                              <span className="h-px flex-1 bg-amber-100" />{group.category}<span className="h-px flex-1 bg-amber-100" />
                             </p>
                             <div className="space-y-2">
                               {group.questions.map((q) => {
                                 const done = practicedQuestions.includes(q);
                                 return (
-                                  <label
-                                    key={q}
-                                    className={`flex items-start gap-3 rounded-xl border p-3 cursor-pointer transition-all ${
-                                      done
-                                        ? "border-green-200 bg-green-50"
-                                        : "border-slate-200 bg-slate-50 hover:bg-amber-50 hover:border-amber-200"
-                                    }`}
-                                  >
-                                    <input
-                                      type="checkbox"
-                                      checked={done}
-                                      onChange={() => togglePracticed(q)}
-                                      className="mt-0.5 h-4 w-4 accent-green-600 shrink-0"
-                                    />
-                                    <span className={`text-sm leading-6 ${done ? "text-green-700 line-through decoration-green-400" : "text-slate-700"}`}>
-                                      {q}
-                                    </span>
+                                  <label key={q} className={`flex items-start gap-3 rounded-xl border p-3 cursor-pointer transition-all ${done ? "border-green-200 bg-green-50" : "border-slate-200 bg-slate-50 hover:bg-amber-50 hover:border-amber-200"}`}>
+                                    <input type="checkbox" checked={done} onChange={() => togglePracticed(q)}
+                                      className="mt-0.5 h-4 w-4 accent-green-600 shrink-0" />
+                                    <span className={`text-sm leading-6 ${done ? "text-green-700 line-through decoration-green-400" : "text-slate-700"}`}>{q}</span>
                                   </label>
                                 );
                               })}
@@ -811,47 +923,23 @@ export default function JobTracker() {
                           </div>
                         ))}
                       </div>
-
                       <div className="mt-4 rounded-lg bg-indigo-50 border border-indigo-100 p-3 flex items-center justify-between gap-3">
-                        <p className="text-xs text-indigo-700">
-                          Mau latihan jawaban lebih dalam? Buka Interview Lab untuk 30+ Q&A lengkap dengan model jawaban.
-                        </p>
-                        <a
-                          href="/interview-lab"
-                          className="shrink-0 rounded-full bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 transition"
-                        >
-                          Interview Lab →
-                        </a>
+                        <p className="text-xs text-indigo-700">Mau latihan jawaban lebih dalam? Buka Interview Lab untuk 30+ Q&A lengkap dengan model jawaban.</p>
+                        <a href="/interview-lab" className="shrink-0 rounded-full bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 transition">Interview Lab →</a>
                       </div>
                     </div>
                   )}
 
                   {/* Requirements */}
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
-                      Requirements / Job Description
-                    </p>
-                    <textarea
-                      value={job.requirements}
-                      onChange={(e) => updateJobField(job.id, "requirements", e.target.value)}
-                      placeholder="Paste requirements dari job posting..."
-                      rows={5}
-                      className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 placeholder:text-slate-300 focus:border-indigo-400 focus:outline-none resize-y"
-                    />
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Requirements / Job Description</p>
+                    <textarea value={job.requirements} onChange={(e) => updateJobField(job.id, "requirements", e.target.value)}
+                      placeholder="Paste requirements dari job posting..." rows={5}
+                      className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 placeholder:text-slate-300 focus:border-indigo-400 focus:outline-none resize-y" />
                     {job.requirements && (
                       <div className="mt-2 flex flex-wrap gap-2">
-                        <button
-                          onClick={() => runMatch(job)}
-                          className="rounded-full bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 transition"
-                        >
-                          🔍 Cek kecocokan dengan CV
-                        </button>
-                        <button
-                          onClick={() => runQuestions(job)}
-                          className="rounded-full bg-amber-500 px-4 py-1.5 text-xs font-semibold text-white hover:bg-amber-600 transition"
-                        >
-                          💬 Generate pertanyaan interview
-                        </button>
+                        <button onClick={() => runMatch(job)} className="rounded-full bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 transition">🔍 Cek kecocokan dengan CV</button>
+                        <button onClick={() => runQuestions(job)} className="rounded-full bg-amber-500 px-4 py-1.5 text-xs font-semibold text-white hover:bg-amber-600 transition">💬 Generate pertanyaan interview</button>
                       </div>
                     )}
                   </div>
@@ -859,31 +947,21 @@ export default function JobTracker() {
                   {/* Notes */}
                   <div>
                     <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Catatan Pribadi</p>
-                    <textarea
-                      value={job.notes}
-                      onChange={(e) => updateJobField(job.id, "notes", e.target.value)}
-                      placeholder="Kenapa tertarik, siapa yang bisa dihubungi, apa yang perlu disiapkan..."
-                      rows={3}
-                      className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 placeholder:text-slate-300 focus:border-indigo-400 focus:outline-none resize-y"
-                    />
+                    <textarea value={job.notes} onChange={(e) => updateJobField(job.id, "notes", e.target.value)}
+                      placeholder="Kenapa tertarik, siapa yang bisa dihubungi, apa yang perlu disiapkan..." rows={3}
+                      className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 placeholder:text-slate-300 focus:border-indigo-400 focus:outline-none resize-y" />
                   </div>
 
-                  {/* Date Applied */}
+                  {/* Date Applied + Delete */}
                   <div className="flex flex-wrap items-center gap-4">
                     <div>
                       <label className="block text-xs font-semibold text-slate-400 mb-1">Tanggal Apply</label>
-                      <input
-                        type="date"
-                        value={job.dateApplied}
-                        onChange={(e) => updateJobField(job.id, "dateApplied", e.target.value)}
-                        className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 focus:border-indigo-400 focus:outline-none"
-                      />
+                      <input type="date" value={job.dateApplied} onChange={(e) => updateJobField(job.id, "dateApplied", e.target.value)}
+                        className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 focus:border-indigo-400 focus:outline-none" />
                     </div>
                     <div className="flex-1" />
-                    <button
-                      onClick={() => deleteJob(job.id)}
-                      className="rounded-full border border-red-200 bg-red-50 px-4 py-2 text-xs font-semibold text-red-600 hover:bg-red-100 transition"
-                    >
+                    <button onClick={() => deleteJob(job.id)}
+                      className="rounded-full border border-red-200 bg-red-50 px-4 py-2 text-xs font-semibold text-red-600 hover:bg-red-100 transition">
                       Hapus Job
                     </button>
                   </div>
