@@ -54,16 +54,29 @@ const EMPTY_JOB: Omit<Job, "id" | "dateAdded"> = {
 // ─── APPS SCRIPT CODE ────────────────────────────────────────────────────────
 
 const APPS_SCRIPT_CODE = `const HEADERS = ['ID','Perusahaan','Posisi','Link','Lokasi','Status','Tgl Tambah','Tgl Apply','Gaji','Catatan'];
+const COL_WIDTHS = [80,150,150,220,100,100,110,100,130,220];
 
 function getSheet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sheet = ss.getSheetByName('Jobs');
-  if (!sheet) sheet = ss.insertSheet('Jobs');
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow(HEADERS);
-    sheet.getRange(1,1,1,HEADERS.length).setFontWeight('bold');
+  if (!sheet) {
+    sheet = ss.insertSheet('Jobs');
+    setupTemplate(sheet);
+  } else if (sheet.getLastRow() === 0) {
+    setupTemplate(sheet);
   }
   return sheet;
+}
+
+function setupTemplate(sheet) {
+  sheet.appendRow(HEADERS);
+  const hdr = sheet.getRange(1,1,1,HEADERS.length);
+  hdr.setFontWeight('bold');
+  hdr.setBackground('#4F46E5');
+  hdr.setFontColor('#FFFFFF');
+  hdr.setFontSize(11);
+  sheet.setFrozenRows(1);
+  COL_WIDTHS.forEach((w,i) => sheet.setColumnWidth(i+1, w));
 }
 
 function findRow(sheet, id) {
@@ -80,7 +93,9 @@ function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
     const sheet = getSheet();
-    if (d.action === 'add') {
+    if (d.action === 'init') {
+      // just ensure template exists — no data change
+    } else if (d.action === 'add') {
       sheet.appendRow(toRow(d.job));
     } else if (d.action === 'update') {
       const row = findRow(sheet, d.job.id);
@@ -347,6 +362,7 @@ export default function JobTracker() {
   const [showScriptCode, setShowScriptCode] = useState(false);
   const [syncStatus, setSyncStatus] = useState<"idle" | "syncing" | "ok" | "error">("idle");
   const [codeCopied, setCodeCopied] = useState(false);
+  const [urlError, setUrlError] = useState("");
 
   useEffect(() => {
     try {
@@ -372,11 +388,42 @@ export default function JobTracker() {
     setTimeout(() => setCvSaved(false), 2000);
   }
 
-  function saveSheetsUrl() {
+  async function saveSheetsUrl() {
     const url = sheetsUrlInput.trim();
+    setUrlError("");
+
+    if (url.includes("docs.google.com/spreadsheets")) {
+      setUrlError("Ini adalah URL spreadsheet, bukan URL Apps Script. URL yang dibutuhkan dimulai dengan https://script.google.com/macros/s/... — ikuti langkah setup di bawah.");
+      return;
+    }
+    if (url && !url.includes("script.google.com/macros/s/")) {
+      setUrlError("URL tidak dikenali. Pastikan kamu copy URL dari halaman Deploy di Apps Script, bukan dari spreadsheet.");
+      return;
+    }
+
     localStorage.setItem("polaris-sheets-url", url);
     setSheetsUrl(url);
     setShowSheetsSetup(false);
+
+    // auto push template + existing data right after connecting
+    if (url) {
+      setSyncStatus("syncing");
+      try {
+        const currentJobs: Job[] = (() => {
+          try { return JSON.parse(localStorage.getItem("polaris-jobs") || "[]"); } catch { return []; }
+        })();
+        await fetch(url, {
+          method: "POST",
+          body: JSON.stringify({ action: "sync_all", jobs: currentJobs }),
+          headers: { "Content-Type": "text/plain" },
+        });
+        setSyncStatus("ok");
+        setTimeout(() => setSyncStatus("idle"), 3000);
+      } catch {
+        setSyncStatus("error");
+        setTimeout(() => setSyncStatus("idle"), 5000);
+      }
+    }
   }
 
   function disconnectSheets() {
@@ -579,6 +626,12 @@ export default function JobTracker() {
                   </button>
                 )}
               </div>
+              {urlError && (
+                <div className="mt-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
+                  <p className="text-xs font-semibold text-red-700 mb-0.5">⚠ URL salah</p>
+                  <p className="text-xs text-red-700">{urlError}</p>
+                </div>
+              )}
             </div>
 
             {/* Setup guide */}
