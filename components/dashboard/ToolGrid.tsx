@@ -75,6 +75,15 @@ const TOOLS: Tool[] = [
     border: "border-green-100 hover:border-green-300",
   },
   {
+    href: "/freelance",
+    icon: "🤝",
+    label: "Freelance",
+    description: "Kelola jasa freelance kamu — paket layanan, catat klien, dan track penghasilan.",
+    tag: "Income",
+    tagColor: "bg-emerald-100 text-emerald-700",
+    border: "border-emerald-100 hover:border-emerald-300",
+  },
+  {
     href: "/job-tracker",
     icon: "💼",
     label: "Job Tracker",
