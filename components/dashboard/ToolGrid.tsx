@@ -76,9 +76,9 @@ const TOOLS: Tool[] = [
   },
   {
     href: "/freelance",
-    icon: "🤝",
-    label: "Freelance",
-    description: "Kelola jasa freelance kamu — paket layanan, catat klien, dan track penghasilan.",
+    icon: "🎨",
+    label: "Fiverr",
+    description: "Track gig performance, optimize listings, manage orders, and level up your Fiverr account.",
     tag: "Income",
     tagColor: "bg-emerald-100 text-emerald-700",
     border: "border-emerald-100 hover:border-emerald-300",

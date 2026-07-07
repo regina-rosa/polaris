@@ -53,7 +53,7 @@ const EMPTY_JOB: Omit<Job, "id" | "dateAdded"> = {
 
 // ─── APPS SCRIPT CODE ────────────────────────────────────────────────────────
 
-const APPS_SCRIPT_CODE = `const HEADERS = ['ID','Perusahaan','Posisi','Link','Lokasi','Status','Tgl Tambah','Tgl Apply','Gaji','Catatan'];
+const APPS_SCRIPT_CODE = `const HEADERS = ['ID','Company','Position','Link','Location','Status','Date Added','Date Applied','Salary','Notes'];
 const COL_WIDTHS = [80,150,150,220,100,100,110,100,130,220];
 
 function getSheet() {
@@ -125,148 +125,148 @@ const QUESTION_BANK: Array<{ category: string; triggers: string[]; questions: st
     category: "ISO 27001 / ISO 27002",
     triggers: ["iso 27001", "iso27001", "27001", "isms", "iso 27002", "27002", "information security management"],
     questions: [
-      "Jelaskan perbedaan ISO 27001 dan ISO 27002. Apa peran masing-masing dalam audit?",
-      "Apa itu Statement of Applicability (SoA) dan bagaimana cara mengevaluasinya sebagai auditor?",
-      "Bagaimana kamu melakukan gap assessment terhadap ISO 27001? Walk me through prosesnya.",
-      "Dari 14 domain ISO 27002, domain mana yang paling sering memiliki finding kritis dan kenapa?",
-      "Jelaskan perbedaan antara Stage 1 dan Stage 2 audit dalam proses sertifikasi ISO 27001.",
-      "Bagaimana kamu memverifikasi bahwa kontrol yang tertulis di SoA benar-benar diimplementasikan?",
+      "Explain the difference between ISO 27001 and ISO 27002. What is the role of each in an audit?",
+      "What is a Statement of Applicability (SoA) and how do you evaluate it as an auditor?",
+      "How do you perform a gap assessment against ISO 27001? Walk me through the process.",
+      "Among the 14 ISO 27002 domains, which ones most frequently have critical findings, and why?",
+      "Explain the difference between Stage 1 and Stage 2 audits in the ISO 27001 certification process.",
+      "How do you verify that the controls documented in the SoA are actually implemented?",
     ],
   },
   {
     category: "NIST CSF",
     triggers: ["nist", "nist csf", "cybersecurity framework", "identify protect detect respond recover"],
     questions: [
-      "Jelaskan 5 fungsi NIST CSF (Identify, Protect, Detect, Respond, Recover) dan contoh kontrol di masing-masing.",
-      "Bagaimana kamu menggunakan NIST CSF maturity tiers untuk menilai security posture sebuah organisasi?",
-      "Apa perbedaan antara NIST CSF dan NIST SP 800-53? Kapan kamu menggunakan masing-masing?",
-      "Bagaimana cara membuat Current Profile vs Target Profile untuk klien menggunakan NIST CSF?",
-      "Kalau organisasi baru di Tier 1, apa prioritas pertama yang kamu rekomendasikan?",
+      "Explain the 5 NIST CSF functions (Identify, Protect, Detect, Respond, Recover) with example controls for each.",
+      "How do you use NIST CSF maturity tiers to assess an organization's security posture?",
+      "What is the difference between NIST CSF and NIST SP 800-53? When do you use each?",
+      "How do you create a Current Profile vs. Target Profile for a client using NIST CSF?",
+      "If an organization is new to Tier 1, what is your first recommended priority?",
     ],
   },
   {
     category: "SOC 2",
     triggers: ["soc 2", "soc2", "trust service", "aicpa", "type 1", "type 2", "availability criteria", "confidentiality"],
     questions: [
-      "Jelaskan perbedaan SOC 2 Type 1 dan Type 2. Kapan klien harus memilih yang mana?",
-      "Sebutkan 5 Trust Service Criteria (TSC) dan jelaskan Availability criteria secara mendalam.",
-      "Bagaimana kamu menguji control effectiveness dalam SOC 2 engagement?",
-      "Apa saja common finding yang biasanya muncul dalam SOC 2 engagement?",
-      "Bagaimana cara mengevaluasi kecukupan complementary user entity controls (CUECs)?",
+      "Explain the difference between SOC 2 Type 1 and Type 2. When should a client choose which?",
+      "Name the 5 Trust Service Criteria (TSC) and explain the Availability criteria in depth.",
+      "How do you test control effectiveness in a SOC 2 engagement?",
+      "What are the common findings that typically appear in SOC 2 engagements?",
+      "How do you evaluate the adequacy of complementary user entity controls (CUECs)?",
     ],
   },
   {
     category: "Risk Assessment & Management",
     triggers: ["risk", "risk assessment", "risk management", "risk register", "likelihood", "impact", "risk appetite", "residual risk", "inherent risk", "enterprise risk"],
     questions: [
-      "Jelaskan metodologi risk assessment yang pernah kamu gunakan. Apa perbedaan qualitative vs quantitative?",
-      "Apa yang dimaksud inherent risk vs residual risk? Bagaimana cara menghitungnya?",
-      "Bagaimana kamu menentukan risk appetite dan risk tolerance sebuah organisasi?",
-      "Walk me through cara kamu membangun risk register dari awal untuk sebuah perusahaan teknologi.",
-      "Apa yang kamu lakukan jika risk owner menolak mengimplementasikan kontrol yang kamu rekomendasikan?",
-      "Jelaskan 4 strategi risk treatment (reduce, remove, transfer, accept) dan contoh kapan masing-masing tepat.",
+      "Explain a risk assessment methodology you have used. What is the difference between qualitative and quantitative?",
+      "What is the difference between inherent risk and residual risk? How do you calculate them?",
+      "How do you determine an organization's risk appetite and risk tolerance?",
+      "Walk me through how you would build a risk register from scratch for a technology company.",
+      "What do you do if a risk owner refuses to implement a control you recommended?",
+      "Explain the 4 risk treatment strategies (reduce, remove, transfer, accept) and when each is appropriate.",
     ],
   },
   {
     category: "Audit Process & Evidence",
     triggers: ["audit", "internal audit", "external audit", "working paper", "evidence", "sampling", "test of control", "substantive", "audit plan", "audit program", "audit finding", "audit report"],
     questions: [
-      "Jelaskan tahapan audit dari planning sampai reporting. Apa deliverable di setiap tahap?",
-      "Apa perbedaan test of controls dan substantive testing? Kapan kamu menggunakan masing-masing?",
-      "Bagaimana kamu menentukan sample size dalam audit? Sebutkan metode sampling yang kamu ketahui.",
-      "Jelaskan kriteria SACS (Sufficient, Appropriate, Competent, Corroborative) untuk audit evidence.",
-      "Bagaimana cara mendokumentasikan temuan audit yang baik? Apa komponen wajib dalam sebuah finding?",
-      "Apa yang dimaksud audit opinion? Kapan kamu mengeluarkan qualified vs adverse opinion?",
+      "Explain the audit stages from planning to reporting. What are the deliverables at each stage?",
+      "What is the difference between test of controls and substantive testing? When do you use each?",
+      "How do you determine sample size in an audit? Name the sampling methods you know.",
+      "Explain the SACS criteria (Sufficient, Appropriate, Competent, Corroborative) for audit evidence.",
+      "How do you document a good audit finding? What are the required components of a finding?",
+      "What is an audit opinion? When do you issue a qualified vs. adverse opinion?",
     ],
   },
   {
     category: "IT General Controls (ITGC)",
     triggers: ["itgc", "it general control", "change management", "access management", "operations", "incident management", "backup", "disaster recovery", "bcp", "drp"],
     questions: [
-      "Apa saja 4 domain utama IT General Controls dan kontrol kunci di masing-masing?",
-      "Bagaimana kamu mengaudit change management process? Apa yang kamu verifikasi?",
-      "Jelaskan cara menguji user access management effectiveness dari awal sampai akhir.",
-      "Apa yang kamu cek saat mengaudit backup dan recovery controls?",
-      "Bagaimana cara mengevaluasi kecukupan BCP/DRP sebuah organisasi?",
+      "What are the 4 main IT General Controls domains and the key controls in each?",
+      "How do you audit a change management process? What do you verify?",
+      "Explain how to test user access management effectiveness end-to-end.",
+      "What do you check when auditing backup and recovery controls?",
+      "How do you evaluate the adequacy of an organization's BCP/DRP?",
     ],
   },
   {
     category: "Access Control & Identity Management",
     triggers: ["access control", "iam", "identity", "privileged access", "privilege", "segregation of duties", "sod", "active directory", "single sign", "sso", "mfa", "multi-factor"],
     questions: [
-      "Jelaskan konsep Segregation of Duties (SoD) dan bagaimana cara mendeteksi SoD conflicts dalam sistem ERP.",
-      "Bagaimana kamu menguji implementasi Principle of Least Privilege?",
-      "Apa yang kamu verifikasi saat mengaudit privileged access management (PAM)?",
-      "Jelaskan proses user access review — apa yang kamu cari sebagai auditor?",
-      "Bagaimana cara mengaudit offboarding process untuk memastikan akses dicabut tepat waktu?",
+      "Explain the Segregation of Duties (SoD) concept and how to detect SoD conflicts in an ERP system.",
+      "How do you test the implementation of the Principle of Least Privilege?",
+      "What do you verify when auditing privileged access management (PAM)?",
+      "Explain the user access review process — what do you look for as an auditor?",
+      "How do you audit the offboarding process to ensure access is revoked in a timely manner?",
     ],
   },
   {
     category: "Cybersecurity Technical",
     triggers: ["cybersecurity", "cyber security", "information security", "vulnerability", "penetration test", "pentest", "vapt", "siem", "log management", "monitoring", "incident response", "patch management", "encryption", "firewall", "network security"],
     questions: [
-      "Dengan background cybersecurity kamu, bagaimana kamu mengaudit vulnerability management process?",
-      "Bagaimana cara mengaudit incident response plan? Apa yang kamu test dan verifikasi?",
-      "Jelaskan cara mengevaluasi efektivitas SIEM dan logging controls sebuah organisasi.",
-      "Apa yang kamu periksa saat mengaudit patch management — termasuk critical systems?",
-      "Bagaimana kamu menilai kecukupan network security controls (firewall, segmentation, dll)?",
-      "Ceritakan pengalamanmu di cybersecurity dan bagaimana skill itu membuat kamu menjadi auditor yang lebih baik.",
+      "With your cybersecurity background, how do you audit a vulnerability management process?",
+      "How do you audit an incident response plan? What do you test and verify?",
+      "Explain how to evaluate the effectiveness of an organization's SIEM and logging controls.",
+      "What do you examine when auditing patch management — including critical systems?",
+      "How do you assess the adequacy of network security controls (firewall, segmentation, etc.)?",
+      "Tell me about your cybersecurity experience and how those skills make you a better auditor.",
     ],
   },
   {
     category: "GRC & Compliance",
     triggers: ["grc", "governance", "compliance", "regulatory", "regulation", "policy", "procedure", "framework", "risk governance", "internal control"],
     questions: [
-      "Apa yang dimaksud GRC dan bagaimana ketiga elemen tersebut saling berhubungan dalam sebuah organisasi?",
-      "Bagaimana kamu membantu organisasi membangun compliance program dari awal?",
-      "Jelaskan pengalamanmu dalam mengelola multiple regulatory requirements secara bersamaan.",
-      "Bagaimana cara membuat policy yang efektif, bisa diimplementasikan, dan mudah di-audit?",
-      "Apa yang kamu lakukan saat ada konflik antara kebutuhan bisnis dan compliance requirements?",
+      "What is GRC and how do the three elements relate to each other in an organization?",
+      "How do you help an organization build a compliance program from scratch?",
+      "Describe your experience managing multiple regulatory requirements simultaneously.",
+      "How do you create a policy that is effective, implementable, and easy to audit?",
+      "What do you do when there is a conflict between business needs and compliance requirements?",
     ],
   },
   {
     category: "Data Privacy & PDPA / GDPR",
     triggers: ["privacy", "data protection", "pdpa", "gdpr", "personal data", "data breach", "privacy impact", "pia", "dpia", "consent"],
     questions: [
-      "Jelaskan prinsip-prinsip dasar data protection dan bagaimana relevansinya dalam IT audit.",
-      "Bagaimana kamu melakukan Privacy Impact Assessment (PIA) atau DPIA?",
-      "Apa yang kamu periksa saat mengaudit data retention dan disposal policy?",
-      "Bagaimana cara mengevaluasi kesiapan organisasi dalam merespons data breach?",
-      "Apa perbedaan controller dan processor dalam konteks GDPR/PDPA? Implikasinya ke audit?",
+      "Explain the fundamental principles of data protection and their relevance in IT audit.",
+      "How do you conduct a Privacy Impact Assessment (PIA) or DPIA?",
+      "What do you examine when auditing data retention and disposal policies?",
+      "How do you evaluate an organization's readiness to respond to a data breach?",
+      "What is the difference between a controller and processor in the context of GDPR/PDPA? Implications for audit?",
     ],
   },
   {
-    category: "Fintech / Perbankan / OJK",
+    category: "Fintech / Banking / OJK",
     triggers: ["fintech", "bank", "banking", "financial", "payment", "ojk", "lending", "insurance", "financial services", "pci dss", "pojk"],
     questions: [
-      "Apa regulasi OJK yang paling relevan untuk IT risk management di sektor keuangan Indonesia?",
-      "Bagaimana POJK mengatur IT audit di lembaga keuangan? POJK mana yang kamu ketahui?",
-      "Jelaskan cara mengaudit proses KYC (Know Your Customer) dari perspektif IT audit.",
-      "Apa yang kamu periksa saat melakukan IT audit untuk sebuah payment gateway atau e-money?",
-      "Bagaimana cara mengaudit third-party / vendor risk management di sektor perbankan?",
+      "What OJK regulations are most relevant for IT risk management in Indonesia's financial sector?",
+      "How does POJK regulate IT audit in financial institutions? Which POJK regulations do you know?",
+      "Explain how to audit the KYC (Know Your Customer) process from an IT audit perspective.",
+      "What do you examine when conducting an IT audit for a payment gateway or e-money provider?",
+      "How do you audit third-party/vendor risk management in the banking sector?",
     ],
   },
   {
     category: "Behavioral & Soft Skills",
     triggers: [],
     questions: [
-      "Ceritakan situasi dimana kamu harus menyampaikan temuan yang sensitif kepada manajemen senior. Bagaimana hasilnya?",
-      "Bagaimana cara kamu menjelaskan temuan teknis yang kompleks kepada stakeholder non-teknis?",
-      "Ceritakan situasi ketika kamu tidak setuju dengan keputusan lead auditor. Bagaimana kamu menanganinya?",
-      "Apa yang kamu lakukan saat auditee tidak kooperatif dalam memberikan evidence yang diminta?",
-      "Bagaimana kamu memprioritaskan pekerjaan saat ada beberapa deadline bersamaan?",
-      "Kenapa kamu memutuskan untuk pindah dari cybersecurity ke IT audit? Apa yang menarik dari audit?",
+      "Describe a situation where you had to present sensitive findings to senior management. What was the outcome?",
+      "How do you explain complex technical findings to non-technical stakeholders?",
+      "Describe a situation when you disagreed with a lead auditor's decision. How did you handle it?",
+      "What do you do when an auditee is uncooperative in providing the requested evidence?",
+      "How do you prioritize your work when facing multiple simultaneous deadlines?",
+      "Why did you decide to transition from cybersecurity to IT audit? What draws you to auditing?",
     ],
   },
   {
-    category: "Pertanyaan Umum IT Auditor",
+    category: "General IT Auditor Questions",
     triggers: ["auditor", "it auditor", "internal auditor", "audit manager", "senior auditor", "associate", "analyst", "grc analyst"],
     questions: [
-      "Apa perbedaan internal audit dan external audit? Kelebihan dan kekurangan masing-masing?",
-      "Bagaimana cara kamu stay up-to-date dengan perkembangan regulasi dan framework audit?",
-      "Sertifikasi apa yang kamu miliki atau sedang kamu kejar? (CISA, CISM, CIA, ISO LA, dll.)",
-      "Gambarkan audit yang paling menantang yang pernah kamu jalani.",
-      "Di mana kamu melihat dirimu dalam 3–5 tahun sebagai auditor?",
+      "What is the difference between internal audit and external audit? Advantages and disadvantages of each?",
+      "How do you stay up-to-date with developments in audit regulations and frameworks?",
+      "What certifications do you hold or are currently pursuing? (CISA, CISM, CIA, ISO LA, etc.)",
+      "Describe the most challenging audit you have ever conducted.",
+      "Where do you see yourself in 3–5 years as an auditor?",
     ],
   },
 ];
@@ -287,7 +287,7 @@ function generateQuestions(requirements: string, role: string): QuestionGroup[] 
 
   if (result.length === 1) {
     const auditProcess = QUESTION_BANK.find((e) => e.category === "Audit Process & Evidence");
-    const generic = QUESTION_BANK.find((e) => e.category === "Pertanyaan Umum IT Auditor");
+    const generic = QUESTION_BANK.find((e) => e.category === "General IT Auditor Questions");
     if (auditProcess) result.unshift({ category: auditProcess.category, questions: auditProcess.questions });
     if (generic) result.unshift({ category: generic.category, questions: generic.questions });
   }
@@ -334,7 +334,7 @@ function BibleVerse() {
         onClick={() => setIdx((i) => (i + 1) % VERSES.length)}
         className="mt-4 rounded-full bg-white/15 px-4 py-1.5 text-xs font-semibold hover:bg-white/25 transition"
       >
-        Verse berikutnya →
+        Next verse →
       </button>
     </div>
   );
@@ -393,11 +393,11 @@ export default function JobTracker() {
     setUrlError("");
 
     if (url.includes("docs.google.com/spreadsheets")) {
-      setUrlError("Ini adalah URL spreadsheet, bukan URL Apps Script. URL yang dibutuhkan dimulai dengan https://script.google.com/macros/s/... — ikuti langkah setup di bawah.");
+      setUrlError("This is a spreadsheet URL, not an Apps Script URL. The required URL starts with https://script.google.com/macros/s/... — follow the setup steps below.");
       return;
     }
     if (url && !url.includes("script.google.com/macros/s/")) {
-      setUrlError("URL tidak dikenali. Pastikan kamu copy URL dari halaman Deploy di Apps Script, bukan dari spreadsheet.");
+      setUrlError("Unrecognized URL. Make sure you copy the URL from the Deploy page in Apps Script, not from the spreadsheet.");
       return;
     }
 
@@ -488,8 +488,8 @@ export default function JobTracker() {
   }
 
   function runMatch(job: Job) {
-    if (!cv.trim()) { alert("CV kamu belum diisi. Buka panel CV dulu dan paste CV kamu."); return; }
-    if (!job.requirements.trim()) { alert("Requirements untuk job ini belum diisi."); return; }
+    if (!cv.trim()) { alert("Your CV is not filled in yet. Open the CV panel and paste your CV first."); return; }
+    if (!job.requirements.trim()) { alert("Requirements for this job have not been filled in yet."); return; }
     const result = matchKeywords(cv, job.requirements);
     setMatchResult({ jobId: job.id, ...result });
     setExpanded(job.id);
@@ -532,7 +532,7 @@ export default function JobTracker() {
   return (
     <KnowledgeShell
       title="Job Tracker"
-      subtitle="Track semua lamaran kerja kamu — dari wishlist sampai offer, lengkap dengan cek kecocokan CV dan pertanyaan interview."
+      subtitle="Track all your job applications — from wishlist to offer, with CV keyword matching and interview prep questions."
       titleClassName="text-4xl"
     >
       <BibleVerse />
@@ -562,8 +562,8 @@ export default function JobTracker() {
               <p className="font-semibold text-slate-800">Google Sheets Sync</p>
               <p className="text-xs text-slate-400">
                 {sheetsUrl
-                  ? "Setiap job yang ditambah/diupdate/dihapus langsung sync ke spreadsheet kamu"
-                  : "Hubungkan ke spreadsheet supaya data tersimpan juga di Google Sheets"}
+                  ? "Every job you add/update/delete syncs automatically to your spreadsheet"
+                  : "Connect to a spreadsheet to also save your data in Google Sheets"}
               </p>
             </div>
           </div>
@@ -585,7 +585,7 @@ export default function JobTracker() {
                   onClick={syncAll}
                   className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition"
                 >
-                  Sync Semua
+                  Sync All
                 </button>
               </>
             )}
@@ -593,7 +593,7 @@ export default function JobTracker() {
               onClick={() => setShowSheetsSetup((p) => !p)}
               className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-50 transition"
             >
-              {sheetsUrl ? "Atur" : "Setup"} {showSheetsSetup ? "▲" : "▼"}
+              {sheetsUrl ? "Settings" : "Setup"} {showSheetsSetup ? "▲" : "▼"}
             </button>
           </div>
         </div>
@@ -615,20 +615,20 @@ export default function JobTracker() {
                   disabled={!sheetsUrlInput.trim()}
                   className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-40 transition"
                 >
-                  Hubungkan
+                  Connect
                 </button>
                 {sheetsUrl && (
                   <button
                     onClick={disconnectSheets}
                     className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-100 transition"
                   >
-                    Putus
+                    Disconnect
                   </button>
                 )}
               </div>
               {urlError && (
                 <div className="mt-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
-                  <p className="text-xs font-semibold text-red-700 mb-0.5">⚠ URL salah</p>
+                  <p className="text-xs font-semibold text-red-700 mb-0.5">⚠ Invalid URL</p>
                   <p className="text-xs text-red-700">{urlError}</p>
                 </div>
               )}
@@ -640,42 +640,42 @@ export default function JobTracker() {
                 onClick={() => setShowScriptCode((p) => !p)}
                 className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-slate-50 transition"
               >
-                <p className="text-sm font-semibold text-slate-700">📋 Cara setup (sekali saja)</p>
-                <span className="text-slate-400 text-xs">{showScriptCode ? "▲ Tutup" : "▼ Lihat langkah"}</span>
+                <p className="text-sm font-semibold text-slate-700">📋 Setup guide (one-time)</p>
+                <span className="text-slate-400 text-xs">{showScriptCode ? "▲ Close" : "▼ View steps"}</span>
               </button>
               {showScriptCode && (
                 <div className="border-t border-slate-100 p-4 space-y-3">
                   <ol className="space-y-2 text-sm text-slate-600">
                     <li className="flex gap-2">
                       <span className="shrink-0 w-5 h-5 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center font-bold">1</span>
-                      <span>Buka <a href="https://docs.google.com/spreadsheets/d/1vwJq-WBnVFcwPv8shRcHLoVcX7s2d05suKqfCTOpUMc/edit" target="_blank" rel="noopener noreferrer" className="text-indigo-600 underline font-semibold">spreadsheet kamu ↗</a> → klik menu <strong>Extensions → Apps Script</strong></span>
+                      <span>Open <a href="https://docs.google.com/spreadsheets/d/1vwJq-WBnVFcwPv8shRcHLoVcX7s2d05suKqfCTOpUMc/edit" target="_blank" rel="noopener noreferrer" className="text-indigo-600 underline font-semibold">your spreadsheet ↗</a> → click the <strong>Extensions → Apps Script</strong> menu</span>
                     </li>
                     <li className="flex gap-2">
                       <span className="shrink-0 w-5 h-5 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center font-bold">2</span>
-                      <span>Hapus semua kode yang ada, lalu paste kode di bawah ini</span>
+                      <span>Delete all existing code, then paste the code below</span>
                     </li>
                     <li className="flex gap-2">
                       <span className="shrink-0 w-5 h-5 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center font-bold">3</span>
-                      <span>Klik tombol <strong>Save</strong> (ikon floppy disk atau Ctrl+S)</span>
+                      <span>Click the <strong>Save</strong> button (floppy disk icon or Ctrl+S)</span>
                     </li>
                     <li className="flex gap-2">
                       <span className="shrink-0 w-5 h-5 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center font-bold">4</span>
-                      <span>Klik <strong>Deploy → New deployment</strong> → pilih type <strong>Web app</strong> → Execute as: <strong>Me</strong> → Who has access: <strong>Anyone</strong> → klik <strong>Deploy</strong></span>
+                      <span>Click <strong>Deploy → New deployment</strong> → select type <strong>Web app</strong> → Execute as: <strong>Me</strong> → Who has access: <strong>Anyone</strong> → click <strong>Deploy</strong></span>
                     </li>
                     <li className="flex gap-2">
                       <span className="shrink-0 w-5 h-5 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center font-bold">5</span>
-                      <span>Copy URL yang muncul (mulai dengan <code className="bg-slate-100 px-1 rounded text-xs">https://script.google.com/macros/s/...</code>), paste di field di atas → klik <strong>Hubungkan</strong></span>
+                      <span>Copy the URL that appears (starting with <code className="bg-slate-100 px-1 rounded text-xs">https://script.google.com/macros/s/...</code>), paste it in the field above → click <strong>Connect</strong></span>
                     </li>
                   </ol>
 
                   <div className="mt-3">
                     <div className="flex items-center justify-between mb-2">
-                      <p className="text-xs font-semibold text-slate-500">Kode Apps Script</p>
+                      <p className="text-xs font-semibold text-slate-500">Apps Script Code</p>
                       <button
                         onClick={copyScript}
                         className={`rounded-full px-3 py-1 text-xs font-semibold transition ${codeCopied ? "bg-green-500 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
                       >
-                        {codeCopied ? "✓ Disalin!" : "Copy kode"}
+                        {codeCopied ? "✓ Copied!" : "Copy code"}
                       </button>
                     </div>
                     <pre className="rounded-xl bg-slate-900 text-green-300 p-4 text-[11px] leading-5 overflow-x-auto font-mono whitespace-pre">
@@ -685,7 +685,7 @@ export default function JobTracker() {
 
                   <div className="rounded-lg bg-amber-50 border border-amber-100 p-3">
                     <p className="text-xs text-amber-800">
-                      <strong>Catatan:</strong> Saat deploy, Google akan minta izin untuk mengakses spreadsheet — klik Allow. Data hanya dikirim ke spreadsheet kamu sendiri. Setelah connect, setiap tambah/update/hapus job akan otomatis sync ke sheet baru bernama "Jobs".
+                      <strong>Note:</strong> When deploying, Google will ask for permission to access the spreadsheet — click Allow. Data is only sent to your own spreadsheet. After connecting, every job add/update/delete will automatically sync to a new sheet named "Jobs".
                     </p>
                   </div>
                 </div>
@@ -704,24 +704,24 @@ export default function JobTracker() {
           <div className="flex items-center gap-3">
             <span className="text-lg">📄</span>
             <div>
-              <p className="font-semibold text-slate-800">CV Kamu</p>
+              <p className="font-semibold text-slate-800">Your CV</p>
               <p className="text-xs text-slate-400">
-                {cv.trim() ? `${cv.trim().split(/\s+/).length} kata tersimpan — siap untuk cek kecocokan` : "Belum ada CV — paste di sini untuk unlock fitur keyword matching"}
+                {cv.trim() ? `${cv.trim().split(/\s+/).length} words saved — ready for keyword matching` : "No CV yet — paste here to unlock keyword matching"}
               </p>
             </div>
           </div>
           <div className="flex items-center gap-2">
-            {cv.trim() && <span className="rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-semibold text-green-700">✓ Tersimpan</span>}
+            {cv.trim() && <span className="rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-semibold text-green-700">✓ Saved</span>}
             <span className="text-slate-400">{showCvPanel ? "▲" : "▼"}</span>
           </div>
         </button>
         {showCvPanel && (
           <div className="border-t border-slate-100 p-5">
-            <p className="text-xs text-slate-500 mb-3">Paste isi CV kamu (copy dari Word/PDF). Dipakai untuk cek kecocokan keyword dengan requirements job.</p>
+            <p className="text-xs text-slate-500 mb-3">Paste your CV content (copy from Word/PDF). Used to check keyword match against job requirements.</p>
             <textarea
               value={cv}
               onChange={(e) => setCv(e.target.value)}
-              placeholder="Paste CV kamu di sini..."
+              placeholder="Paste your CV here..."
               rows={10}
               className="w-full rounded-xl border border-slate-200 p-4 text-sm text-slate-700 placeholder:text-slate-300 focus:border-indigo-400 focus:outline-none focus:ring-1 focus:ring-indigo-200 resize-y font-mono leading-6"
             />
@@ -730,9 +730,9 @@ export default function JobTracker() {
                 onClick={saveCv}
                 className={`rounded-full px-5 py-2 text-sm font-semibold transition-all ${cvSaved ? "bg-green-500 text-white" : "bg-indigo-600 text-white hover:bg-indigo-700"}`}
               >
-                {cvSaved ? "✓ Tersimpan!" : "Simpan CV"}
+                {cvSaved ? "✓ Saved!" : "Save CV"}
               </button>
-              {cv.trim() && <p className="text-xs text-slate-400">{cv.trim().split(/\s+/).length} kata</p>}
+              {cv.trim() && <p className="text-xs text-slate-400">{cv.trim().split(/\s+/).length} words</p>}
             </div>
           </div>
         )}
@@ -749,7 +749,7 @@ export default function JobTracker() {
                 filterStatus === s ? "bg-indigo-600 text-white shadow-sm" : "border border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
               }`}
             >
-              {s === "all" ? `Semua (${jobs.length})` : `${STATUS_CONFIG[s].label} (${jobs.filter(j => j.status === s).length})`}
+              {s === "all" ? `All (${jobs.length})` : `${STATUS_CONFIG[s].label} (${jobs.filter(j => j.status === s).length})`}
             </button>
           ))}
         </div>
@@ -757,32 +757,32 @@ export default function JobTracker() {
           onClick={() => setShowForm((p) => !p)}
           className="rounded-full bg-indigo-600 px-5 py-2 text-sm font-semibold text-white hover:bg-indigo-700 transition"
         >
-          {showForm ? "✕ Batal" : "+ Tambah Job"}
+          {showForm ? "✕ Cancel" : "+ Add Job"}
         </button>
       </div>
 
       {/* ── Add Job Form ── */}
       {showForm && (
         <div className="mt-4 rounded-2xl border border-indigo-200 bg-indigo-50 p-5 shadow-sm">
-          <p className="font-semibold text-indigo-800 mb-4">📌 Tambah Lamaran Baru</p>
+          <p className="font-semibold text-indigo-800 mb-4">📌 Add New Application</p>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-semibold text-slate-500 mb-1">Perusahaan *</label>
+              <label className="block text-xs font-semibold text-slate-500 mb-1">Company *</label>
               <input value={form.company} onChange={(e) => setForm((f) => ({ ...f, company: e.target.value }))}
-                placeholder="Nama perusahaan" className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-indigo-400 focus:outline-none" />
+                placeholder="Company name" className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-indigo-400 focus:outline-none" />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-500 mb-1">Posisi *</label>
+              <label className="block text-xs font-semibold text-slate-500 mb-1">Position *</label>
               <input value={form.role} onChange={(e) => setForm((f) => ({ ...f, role: e.target.value }))}
                 placeholder="IT Auditor, GRC Analyst, ..." className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-indigo-400 focus:outline-none" />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-500 mb-1">Link Job</label>
+              <label className="block text-xs font-semibold text-slate-500 mb-1">Job Link</label>
               <input value={form.url} onChange={(e) => setForm((f) => ({ ...f, url: e.target.value }))}
                 placeholder="https://linkedin.com/jobs/..." className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-indigo-400 focus:outline-none" />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-500 mb-1">Lokasi</label>
+              <label className="block text-xs font-semibold text-slate-500 mb-1">Location</label>
               <input value={form.location} onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}
                 placeholder="Jakarta / Remote / Hybrid" className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-indigo-400 focus:outline-none" />
             </div>
@@ -794,34 +794,34 @@ export default function JobTracker() {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-500 mb-1">Estimasi Gaji</label>
+              <label className="block text-xs font-semibold text-slate-500 mb-1">Salary Estimate</label>
               <input value={form.salary} onChange={(e) => setForm((f) => ({ ...f, salary: e.target.value }))}
-                placeholder="Rp 8–12 juta / bulan" className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-indigo-400 focus:outline-none" />
+                placeholder="Rp 8–12 million / month" className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-indigo-400 focus:outline-none" />
             </div>
           </div>
           <div className="mt-3">
             <label className="block text-xs font-semibold text-slate-500 mb-1">
               Requirements / Job Description
-              <span className="ml-1 text-indigo-500">(paste dari job posting — untuk keyword matching & generate pertanyaan)</span>
+              <span className="ml-1 text-indigo-500">(paste from job posting — for keyword matching & generating questions)</span>
             </label>
             <textarea value={form.requirements} onChange={(e) => setForm((f) => ({ ...f, requirements: e.target.value }))}
-              placeholder="Paste requirements atau job description dari postingan..." rows={5}
+              placeholder="Paste requirements or job description from the posting..." rows={5}
               className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm focus:border-indigo-400 focus:outline-none resize-y" />
           </div>
           <div className="mt-3">
-            <label className="block text-xs font-semibold text-slate-500 mb-1">Catatan Pribadi</label>
+            <label className="block text-xs font-semibold text-slate-500 mb-1">Personal Notes</label>
             <textarea value={form.notes} onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
-              placeholder="Kenapa tertarik, siapa kontak di sana, hal yang perlu dipersiapkan, dll." rows={3}
+              placeholder="Why you're interested, contacts there, things to prepare, etc." rows={3}
               className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm focus:border-indigo-400 focus:outline-none resize-y" />
           </div>
           <div className="mt-4 flex gap-3">
             <button onClick={addJob} disabled={!form.company || !form.role}
               className="rounded-full bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed transition">
-              Simpan Job
+              Save Job
             </button>
             <button onClick={() => { setShowForm(false); setForm(EMPTY_JOB); }}
               className="rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-500 hover:bg-slate-50 transition">
-              Batal
+              Cancel
             </button>
           </div>
         </div>
@@ -832,9 +832,9 @@ export default function JobTracker() {
         {filtered.length === 0 && (
           <div className="rounded-2xl border border-dashed border-blue-200 p-12 text-center">
             <p className="text-3xl mb-3">🔍</p>
-            <p className="text-sm font-semibold text-slate-600">Belum ada lamaran di sini</p>
+            <p className="text-sm font-semibold text-slate-600">No applications here</p>
             <p className="text-xs text-slate-400 mt-1">
-              {jobs.length === 0 ? "Klik '+ Tambah Job' untuk mulai tracking." : "Coba filter yang lain."}
+              {jobs.length === 0 ? "Click '+ Add Job' to start tracking." : "Try a different filter."}
             </p>
           </div>
         )}
@@ -865,12 +865,12 @@ export default function JobTracker() {
                   {job.url && (
                     <a href={job.url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}
                       className="rounded-full border border-blue-200 bg-white px-3 py-1.5 text-xs font-semibold text-indigo-600 hover:bg-indigo-50 transition">
-                      Buka Job ↗
+                      Open Job ↗
                     </a>
                   )}
                   <button onClick={() => runMatch(job)}
                     className="rounded-full bg-indigo-100 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-200 transition">
-                    🔍 Cek CV
+                    🔍 Check CV
                   </button>
                   <button onClick={() => runQuestions(job)}
                     className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${questions ? "bg-amber-500 text-white hover:bg-amber-600" : "bg-amber-100 text-amber-700 hover:bg-amber-200"}`}>
@@ -902,7 +902,7 @@ export default function JobTracker() {
                   {match && (
                     <div className="rounded-xl border border-indigo-200 bg-white p-4">
                       <div className="flex items-center justify-between mb-3">
-                        <p className="text-sm font-bold text-slate-800">🔍 Hasil Keyword Matching</p>
+                        <p className="text-sm font-bold text-slate-800">🔍 Keyword Match Results</p>
                         <span className={`rounded-full px-3 py-1 text-xs font-bold ${
                           match.total === 0 ? "bg-slate-100 text-slate-500" :
                           (match.found.length / match.total) >= 0.6 ? "bg-green-100 text-green-700" :
@@ -913,32 +913,32 @@ export default function JobTracker() {
                         </span>
                       </div>
                       {match.total === 0 ? (
-                        <p className="text-xs text-slate-400">Requirements belum diisi untuk job ini.</p>
+                        <p className="text-xs text-slate-400">Requirements not filled in for this job.</p>
                       ) : (
                         <div className="grid gap-4 sm:grid-cols-2">
                           <div>
-                            <p className="text-xs font-semibold text-green-600 mb-2">✅ Ada di CV ({match.found.length})</p>
+                            <p className="text-xs font-semibold text-green-600 mb-2">✅ Found in CV ({match.found.length})</p>
                             <div className="flex flex-wrap gap-1.5">
                               {match.found.length > 0
                                 ? match.found.map((kw) => <span key={kw} className="rounded-full bg-green-50 border border-green-200 px-2.5 py-0.5 text-xs text-green-700">{kw}</span>)
-                                : <span className="text-xs text-slate-400">Tidak ada keyword yang match</span>}
+                                : <span className="text-xs text-slate-400">No matching keywords</span>}
                             </div>
                           </div>
                           <div>
-                            <p className="text-xs font-semibold text-red-600 mb-2">❌ Tidak ada di CV ({match.missing.length})</p>
+                            <p className="text-xs font-semibold text-red-600 mb-2">❌ Missing from CV ({match.missing.length})</p>
                             <div className="flex flex-wrap gap-1.5">
                               {match.missing.length > 0
                                 ? match.missing.map((kw) => <span key={kw} className="rounded-full bg-red-50 border border-red-200 px-2.5 py-0.5 text-xs text-red-700">{kw}</span>)
-                                : <span className="text-xs text-green-600 font-semibold">Semua keyword ada ✓</span>}
+                                : <span className="text-xs text-green-600 font-semibold">All keywords found ✓</span>}
                             </div>
                           </div>
                         </div>
                       )}
                       {match.missing.length > 0 && (
                         <div className="mt-3 rounded-lg bg-amber-50 border border-amber-100 p-3">
-                          <p className="text-xs font-semibold text-amber-700 mb-1">💡 Tips</p>
+                          <p className="text-xs font-semibold text-amber-700 mb-1">💡 Tip</p>
                           <p className="text-xs text-amber-800">
-                            Keyword yang tidak ada di CV tapi ada di requirements — kalau kamu punya pengalaman relevan, coba tambahkan ke CV. Jangan tambahkan yang tidak benar-benar kamu kuasai.
+                            Keywords not in your CV but found in the requirements — if you have relevant experience, try adding them to your CV. Don't add things you don't genuinely know.
                           </p>
                         </div>
                       )}
@@ -949,12 +949,12 @@ export default function JobTracker() {
                   {questions && (
                     <div className="rounded-xl border border-amber-200 bg-white p-4">
                       <div className="flex items-center justify-between mb-1">
-                        <p className="text-sm font-bold text-slate-800">💬 Kemungkinan Pertanyaan Interview</p>
+                        <p className="text-sm font-bold text-slate-800">💬 Likely Interview Questions</p>
                         <span className={`rounded-full px-3 py-1 text-xs font-bold ${doneQs === totalQs && totalQs > 0 ? "bg-green-100 text-green-700" : "bg-amber-100 text-amber-700"}`}>
-                          {doneQs}/{totalQs} dipraktikkan
+                          {doneQs}/{totalQs} practiced
                         </span>
                       </div>
-                      <p className="text-xs text-slate-400 mb-4">Dihasilkan berdasarkan requirements job ini. Centang setelah kamu berlatih menjawabnya.</p>
+                      <p className="text-xs text-slate-400 mb-4">Generated based on this job's requirements. Check off after you've practiced answering.</p>
                       <div className="space-y-5">
                         {questions.map((group) => (
                           <div key={group.category}>
@@ -977,7 +977,7 @@ export default function JobTracker() {
                         ))}
                       </div>
                       <div className="mt-4 rounded-lg bg-indigo-50 border border-indigo-100 p-3 flex items-center justify-between gap-3">
-                        <p className="text-xs text-indigo-700">Mau latihan jawaban lebih dalam? Buka Interview Lab untuk 30+ Q&A lengkap dengan model jawaban.</p>
+                        <p className="text-xs text-indigo-700">Want to practice answers in more depth? Open Interview Lab for 30+ complete Q&As with model answers.</p>
                         <a href="/interview-lab" className="shrink-0 rounded-full bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 transition">Interview Lab →</a>
                       </div>
                     </div>
@@ -987,35 +987,35 @@ export default function JobTracker() {
                   <div>
                     <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Requirements / Job Description</p>
                     <textarea value={job.requirements} onChange={(e) => updateJobField(job.id, "requirements", e.target.value)}
-                      placeholder="Paste requirements dari job posting..." rows={5}
+                      placeholder="Paste requirements from the job posting..." rows={5}
                       className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 placeholder:text-slate-300 focus:border-indigo-400 focus:outline-none resize-y" />
                     {job.requirements && (
                       <div className="mt-2 flex flex-wrap gap-2">
-                        <button onClick={() => runMatch(job)} className="rounded-full bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 transition">🔍 Cek kecocokan dengan CV</button>
-                        <button onClick={() => runQuestions(job)} className="rounded-full bg-amber-500 px-4 py-1.5 text-xs font-semibold text-white hover:bg-amber-600 transition">💬 Generate pertanyaan interview</button>
+                        <button onClick={() => runMatch(job)} className="rounded-full bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 transition">🔍 Check CV match</button>
+                        <button onClick={() => runQuestions(job)} className="rounded-full bg-amber-500 px-4 py-1.5 text-xs font-semibold text-white hover:bg-amber-600 transition">💬 Generate interview questions</button>
                       </div>
                     )}
                   </div>
 
                   {/* Notes */}
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Catatan Pribadi</p>
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Personal Notes</p>
                     <textarea value={job.notes} onChange={(e) => updateJobField(job.id, "notes", e.target.value)}
-                      placeholder="Kenapa tertarik, siapa yang bisa dihubungi, apa yang perlu disiapkan..." rows={3}
+                      placeholder="Why you're interested, who to contact, what to prepare..." rows={3}
                       className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 placeholder:text-slate-300 focus:border-indigo-400 focus:outline-none resize-y" />
                   </div>
 
                   {/* Date Applied + Delete */}
                   <div className="flex flex-wrap items-center gap-4">
                     <div>
-                      <label className="block text-xs font-semibold text-slate-400 mb-1">Tanggal Apply</label>
+                      <label className="block text-xs font-semibold text-slate-400 mb-1">Date Applied</label>
                       <input type="date" value={job.dateApplied} onChange={(e) => updateJobField(job.id, "dateApplied", e.target.value)}
                         className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 focus:border-indigo-400 focus:outline-none" />
                     </div>
                     <div className="flex-1" />
                     <button onClick={() => deleteJob(job.id)}
                       className="rounded-full border border-red-200 bg-red-50 px-4 py-2 text-xs font-semibold text-red-600 hover:bg-red-100 transition">
-                      Hapus Job
+                      Delete Job
                     </button>
                   </div>
                 </div>
@@ -1030,10 +1030,10 @@ export default function JobTracker() {
         <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-sm">
           <p className="text-sm text-slate-500">
             {stats.offer > 0
-              ? `🎉 Ada ${stats.offer} offer! Selamat — kerja kerasmu terbayar.`
+              ? `🎉 You have ${stats.offer} offer${stats.offer > 1 ? "s" : ""}! Congratulations — your hard work is paying off.`
               : stats.interview > 0
-              ? `💪 ${stats.interview} interview — kamu sudah di jalur yang benar. Stay focused.`
-              : `🌱 ${stats.applied} lamaran terkirim. Satu langkah sekaligus — His timing is perfect.`
+              ? `💪 ${stats.interview} interview${stats.interview > 1 ? "s" : ""} — you're on the right track. Stay focused.`
+              : `🌱 ${stats.applied} application${stats.applied > 1 ? "s" : ""} sent. One step at a time — His timing is perfect.`
             }
           </p>
         </div>

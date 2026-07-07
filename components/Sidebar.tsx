@@ -10,7 +10,7 @@ const menu = [
   { label: "🤖 AI Policy Review", href: "/ai-policy-review" },
   { label: "🎤 Interview Lab", href: "/interview-lab" },
   { label: "💼 Job Tracker", href: "/job-tracker" },
-  { label: "🤝 Freelance", href: "/freelance" },
+  { label: "🎨 Fiverr", href: "/freelance" },
   { label: "⚙️ Settings", href: "/settings" },
 ];
 
