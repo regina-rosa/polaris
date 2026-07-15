@@ -9,6 +9,7 @@ const menu = [
   { label: "📋 Evidence Library", href: "/evidence-library" },
   { label: "🤖 AI Policy Review", href: "/ai-policy-review" },
   { label: "🎤 Interview Lab", href: "/interview-lab" },
+  { label: "🏆 Achievements", href: "/knowledge/progress" },
   { label: "💼 Job Tracker", href: "/job-tracker" },
   { label: "🎨 Fiverr", href: "/freelance" },
   { label: "⚙️ Settings", href: "/settings" },

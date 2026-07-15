@@ -3,6 +3,8 @@
 import { useState, useMemo } from "react";
 import KnowledgeShell from "@/components/KnowledgeShell";
 import HowToUse from "@/components/HowToUse";
+import { usePersistedState } from "@/lib/usePersistedState";
+import { STORAGE_KEYS, awardXP, grantBadgeExternal, type BadgeId } from "@/lib/gamification";
 
 type CheckItem = {
   id: string;
@@ -557,37 +559,65 @@ function checkedItems(fw: Framework) {
   return fw.domains.reduce((s, d) => s + d.items.filter((i) => i.checked).length, 0);
 }
 
+const FRAMEWORK_BADGE: Record<string, BadgeId> = {
+  iso27001: "toolkit-iso27001-master",
+  nistcsf: "toolkit-nist-csf-master",
+  soc2: "toolkit-soc2-master",
+};
+
+function pctFor(fwId: string, map: Record<string, boolean>) {
+  const fw = frameworksData.find((f) => f.id === fwId);
+  if (!fw) return 0;
+  const total = totalItems(fw);
+  if (total === 0) return 0;
+  const checked = fw.domains.reduce((s, d) => s + d.items.filter((i) => map[i.id]).length, 0);
+  return Math.round((checked / total) * 100);
+}
+
+function evaluateBadges(fwId: string, map: Record<string, boolean>) {
+  if (pctFor(fwId, map) === 100) grantBadgeExternal(FRAMEWORK_BADGE[fwId]);
+  if (frameworksData.every((f) => pctFor(f.id, map) === 100)) {
+    grantBadgeExternal("toolkit-completionist");
+  }
+}
+
 export default function AuditToolkitPage() {
   const [activeFramework, setActiveFramework] = useState("iso27001");
-  const [fws, setFws] = useState<Framework[]>(frameworksData);
+  const [checkedMap, setCheckedMap] = usePersistedState<Record<string, boolean>>(STORAGE_KEYS.toolkit, {});
   const [search, setSearch] = useState("");
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
 
+  const fws: Framework[] = useMemo(
+    () =>
+      frameworksData.map((fw) => ({
+        ...fw,
+        domains: fw.domains.map((d) => ({
+          ...d,
+          items: d.items.map((i) => ({ ...i, checked: checkedMap[i.id] ?? false })),
+        })),
+      })),
+    [checkedMap],
+  );
+
   function toggle(fwId: string, itemId: string) {
-    setFws((prev) =>
-      prev.map((fw) =>
-        fw.id !== fwId ? fw : {
-          ...fw,
-          domains: fw.domains.map((d) => ({
-            ...d,
-            items: d.items.map((i) => i.id === itemId ? { ...i, checked: !i.checked } : i),
-          })),
-        }
-      )
-    );
+    const wasChecked = checkedMap[itemId] ?? false;
+    const next = { ...checkedMap, [itemId]: !wasChecked };
+    if (!wasChecked) awardXP(`toolkit-${itemId}`, 2);
+    evaluateBadges(fwId, next);
+    setCheckedMap(next);
   }
 
   function toggleDomain(fwId: string, domainName: string, checked: boolean) {
-    setFws((prev) =>
-      prev.map((fw) =>
-        fw.id !== fwId ? fw : {
-          ...fw,
-          domains: fw.domains.map((d) =>
-            d.name !== domainName ? d : { ...d, items: d.items.map((i) => ({ ...i, checked })) }
-          ),
-        }
-      )
-    );
+    const fw = frameworksData.find((f) => f.id === fwId);
+    const domain = fw?.domains.find((d) => d.name === domainName);
+    if (!domain) return;
+    const next = { ...checkedMap };
+    domain.items.forEach((i) => {
+      if (checked && !checkedMap[i.id]) awardXP(`toolkit-${i.id}`, 2);
+      next[i.id] = checked;
+    });
+    evaluateBadges(fwId, next);
+    setCheckedMap(next);
   }
 
   function toggleCollapse(domainName: string) {
@@ -595,17 +625,11 @@ export default function AuditToolkitPage() {
   }
 
   function resetFramework(fwId: string) {
-    setFws((prev) =>
-      prev.map((fw) =>
-        fw.id !== fwId ? fw : {
-          ...fw,
-          domains: fw.domains.map((d) => ({
-            ...d,
-            items: d.items.map((i) => ({ ...i, checked: false })),
-          })),
-        }
-      )
-    );
+    const fw = frameworksData.find((f) => f.id === fwId);
+    if (!fw) return;
+    const next = { ...checkedMap };
+    fw.domains.forEach((d) => d.items.forEach((i) => { next[i.id] = false; }));
+    setCheckedMap(next);
   }
 
   const fw = fws.find((f) => f.id === activeFramework)!;
@@ -787,7 +811,8 @@ export default function AuditToolkitPage() {
       </div>
 
       <p className="mt-6 text-xs text-slate-400">
-        ISO 27001:2013 — 114 controls · NIST CSF 1.1 — 108 subcategories · SOC 2 TSC — 33 criteria. Progress resets on page reload.
+        ISO 27001:2013 — 114 controls · NIST CSF 1.1 — 108 subcategories · SOC 2 TSC — 43 criteria. Progress is saved
+        automatically and earns XP — reach 100% on a framework to unlock its mastery badge.
       </p>
     </KnowledgeShell>
   );

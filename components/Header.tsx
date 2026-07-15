@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import XPBar from "@/components/gamification/XPBar";
 
 export default function Header() {
   const [name, setName] = useState("");
@@ -35,10 +36,7 @@ export default function Header() {
         </p>
       </div>
       <div className="flex items-center gap-3">
-        <div className="text-right hidden sm:block">
-          <p className="text-xs text-slate-400">Career switch progress</p>
-          <p className="text-sm font-semibold text-indigo-600">In progress 🚀</p>
-        </div>
+        <XPBar />
         <div className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-600 font-bold text-white text-lg shadow-sm">
           {name ? name[0].toUpperCase() : "?"}
         </div>

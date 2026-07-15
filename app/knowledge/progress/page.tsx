@@ -1,157 +1,158 @@
-import ProgressTracker from "@/components/ProgressTracker";
-import Badge from "@/components/Badge";
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import KnowledgeShell from "@/components/KnowledgeShell";
+import {
+  useGameState,
+  getLevelInfo,
+  BADGES,
+  STORAGE_KEYS,
+  KNOWLEDGE_MODULES,
+  type BadgeId,
+} from "@/lib/gamification";
 
-const courseProgress = [
-  {
-    title: "ISO 27002 Essentials",
-    category: "Compliance",
-    difficulty: "Intermediate",
-    completion: 72,
-    status: "In progress",
-    skills: ["Control mapping", "Compliance audit", "Risk assessment"],
-  },
-  {
-    title: "NIST CSF Fundamentals",
-    category: "Frameworks",
-    difficulty: "Beginner",
-    completion: 0,
-    status: "Not started",
-    skills: ["Framework governance", "Risk management", "Program maturity"],
-  },
-  {
-    title: "Audit Evidence Workflow",
-    category: "Audit",
-    difficulty: "Advanced",
-    completion: 58,
-    status: "In progress",
-    skills: ["Evidence collection", "Documentation", "Quality assurance"],
-  },
-  {
-    title: "Risk Assessment Canvas",
-    category: "Risk",
-    difficulty: "Intermediate",
-    completion: 100,
-    status: "Completed",
-    skills: ["Threat modeling", "Vulnerability mapping", "Control selection"],
-  },
-  {
-    title: "Policy Review Guide",
-    category: "Policy",
-    difficulty: "Beginner",
-    completion: 43,
-    status: "In progress",
-    skills: ["Policy analysis", "Gap identification", "Remediation planning"],
-  },
-  {
-    title: "Control Maturity Check",
-    category: "Compliance",
-    difficulty: "Advanced",
-    completion: 0,
-    status: "Not started",
-    skills: ["Maturity assessment", "Process optimization", "Control testing"],
-  },
-];
+// Totals documented in the README / Audit Toolkit footer.
+const TOTAL_TOOLKIT_CONTROLS = 265; // ISO 27001 (114) + NIST CSF (108) + SOC 2 (43)
+const TOTAL_INTERVIEW_QUESTIONS = 30;
 
-const overallStats = {
-  totalCourses: 6,
-  completedCourses: 1,
-  inProgressCourses: 3,
-  averageProgress: 45,
-  totalSkills: 18,
-};
+function readJSON<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
 
-export default function LearningProgressPage() {
+export default function AchievementsPage() {
+  const game = useGameState();
+  const { level, xpIntoLevel, xpForLevel, progressPct } = getLevelInfo(game.xp);
+
+  const [moduleProgress, setModuleProgress] = useState({
+    toolkitChecked: 0,
+    interviewKnown: 0,
+    knowledgeDone: 0,
+    simStep: 1,
+  });
+
+  useEffect(() => {
+    const toolkit = readJSON<Record<string, boolean>>(STORAGE_KEYS.toolkit, {});
+    const interview = readJSON<Record<string, boolean>>(STORAGE_KEYS.interviewKnown, {});
+    const knowledge = readJSON<Record<string, boolean>>(STORAGE_KEYS.knowledgeComplete, {});
+    const simStep = readJSON<number>(STORAGE_KEYS.simStep, 1);
+
+    setModuleProgress({
+      toolkitChecked: Object.values(toolkit).filter(Boolean).length,
+      interviewKnown: Object.values(interview).filter(Boolean).length,
+      knowledgeDone: KNOWLEDGE_MODULES.filter((m) => knowledge[m]).length,
+      simStep,
+    });
+  }, [game.awarded]);
+
+  const simReportGenerated = !!game.awarded["sim-report-generated"];
+
+  const modules = [
+    { title: "Audit Toolkit", href: "/audit-toolkit", value: moduleProgress.toolkitChecked, total: TOTAL_TOOLKIT_CONTROLS, icon: "📝" },
+    { title: "Interview Lab", href: "/interview-lab", value: moduleProgress.interviewKnown, total: TOTAL_INTERVIEW_QUESTIONS, icon: "🎤" },
+    { title: "Knowledge Hub", href: "/knowledge", value: moduleProgress.knowledgeDone, total: KNOWLEDGE_MODULES.length, icon: "📚" },
+    { title: "Audit Simulation", href: "/audit-simulation", value: simReportGenerated ? 5 : moduleProgress.simStep, total: 5, icon: "🧪" },
+  ];
+
+  const badgeIds = Object.keys(BADGES) as BadgeId[];
+  const earnedBadges = badgeIds.filter((id) => game.badges.includes(id));
+  const lockedBadges = badgeIds.filter((id) => !game.badges.includes(id));
+
   return (
     <KnowledgeShell
-      title="📊 Learning Progress"
-      subtitle="Track your mastery across all audit, compliance, and risk management coursework."
+      title="🏆 Achievements"
+      subtitle="Your real progress across Polaris — XP, streaks, badges, and where you stand in each module."
       titleClassName="text-4xl"
     >
+      {/* ── Level / XP / Streak header ── */}
       <div className="grid gap-6 lg:grid-cols-3">
-        <div className="rounded-[2rem] border border-blue-200 bg-white p-6 shadow-sm">
-          <p className="text-xs uppercase tracking-[0.26em] text-slate-600 font-medium">Total progress</p>
-          <h2 className="mt-3 text-4xl font-bold text-indigo-700">{overallStats.averageProgress}%</h2>
-          <p className="mt-2 text-sm text-slate-600">Average across all courses</p>
+        <div className="rounded-[2rem] border border-indigo-200 bg-gradient-to-br from-indigo-600 to-blue-600 p-6 text-white shadow-sm">
+          <p className="text-xs uppercase tracking-[0.26em] text-indigo-200 font-medium">Level</p>
+          <h2 className="mt-3 text-5xl font-bold">{level}</h2>
+          <div className="mt-4 h-2 rounded-full bg-white/20">
+            <div className="h-full rounded-full bg-white transition-all" style={{ width: `${progressPct}%` }} />
+          </div>
+          <p className="mt-2 text-xs text-indigo-100">
+            {xpIntoLevel}/{xpForLevel} XP to level {level + 1} · {game.xp} XP total
+          </p>
         </div>
 
         <div className="rounded-[2rem] border border-blue-200 bg-white p-6 shadow-sm">
-          <p className="text-xs uppercase tracking-[0.26em] text-slate-600 font-medium">Courses completed</p>
+          <p className="text-xs uppercase tracking-[0.26em] text-slate-600 font-medium">Daily streak</p>
+          <h2 className="mt-3 text-4xl font-bold text-orange-500">🔥 {game.streakCount}</h2>
+          <p className="mt-2 text-sm text-slate-600">
+            {game.streakCount > 0
+              ? `${game.streakCount} day${game.streakCount === 1 ? "" : "s"} in a row — come back tomorrow`
+              : "Complete anything on Polaris today to start a streak"}
+          </p>
+        </div>
+
+        <div className="rounded-[2rem] border border-blue-200 bg-white p-6 shadow-sm">
+          <p className="text-xs uppercase tracking-[0.26em] text-slate-600 font-medium">Badges earned</p>
           <h2 className="mt-3 text-4xl font-bold text-slate-800">
-            {overallStats.completedCourses} / {overallStats.totalCourses}
+            {earnedBadges.length} / {badgeIds.length}
           </h2>
-          <p className="mt-2 text-sm text-slate-600">On your learning journey</p>
-        </div>
-
-        <div className="rounded-[2rem] border border-blue-200 bg-white p-6 shadow-sm">
-          <p className="text-xs uppercase tracking-[0.26em] text-slate-600 font-medium">Skills unlocked</p>
-          <h2 className="mt-3 text-4xl font-bold text-slate-800">{overallStats.totalSkills}</h2>
-          <p className="mt-2 text-sm text-slate-600">Audit & compliance expertise</p>
+          <p className="mt-2 text-sm text-slate-600">Best Quiz Sprint streak: {game.quizBestStreak}</p>
         </div>
       </div>
 
+      {/* ── Module progress ── */}
       <div className="mt-8">
-        <h2 className="text-2xl font-bold text-slate-800 mb-6">Course-by-course breakdown</h2>
-        <div className="space-y-5">
-          {courseProgress.map((course, idx) => (
-            <div
-              key={idx}
-              className="rounded-[2rem] border border-blue-200 bg-white p-6 shadow-sm"
-            >
-              <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-                <div className="flex-1">
-                  <div className="flex flex-wrap items-center gap-3 mb-3">
-                    <h3 className="text-lg font-semibold text-slate-800">{course.title}</h3>
-                    <Badge label={course.status} variant="soft" />
-                  </div>
-
-                  <ProgressTracker
-                    label="Course progress"
-                    percentage={course.completion}
-                    color="indigo"
-                  />
-
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {course.skills.map((skill) => (
-                      <span
-                        key={skill}
-                        className="inline-flex rounded-full bg-blue-100 px-3 py-1 text-xs text-indigo-700 font-medium"
-                      >
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
+        <h2 className="text-2xl font-bold text-slate-800 mb-6">Module progress</h2>
+        <div className="grid gap-5 sm:grid-cols-2">
+          {modules.map((m) => {
+            const pct = m.total === 0 ? 0 : Math.round((m.value / m.total) * 100);
+            return (
+              <Link
+                key={m.title}
+                href={m.href}
+                className="block rounded-[2rem] border border-blue-200 bg-white p-6 shadow-sm transition-all hover:border-indigo-300 hover:shadow-md"
+              >
+                <div className="flex items-center justify-between">
+                  <p className="font-semibold text-slate-800">
+                    {m.icon} {m.title}
+                  </p>
+                  <span className="text-sm font-bold text-indigo-600">{pct}%</span>
                 </div>
-
-                <div className="text-right">
-                  <div className="text-sm text-slate-600 mb-2">
-                    <Badge label={course.difficulty} variant="accent" />
-                  </div>
+                <div className="mt-3 h-2 rounded-full bg-blue-100">
+                  <div className="h-full rounded-full bg-indigo-500 transition-all" style={{ width: `${pct}%` }} />
                 </div>
+                <p className="mt-2 text-xs text-slate-400">
+                  {m.value} / {m.total}
+                </p>
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* ── Badges ── */}
+      <div className="mt-8 rounded-[2rem] border border-blue-200 bg-white p-6 shadow-sm">
+        <h2 className="text-2xl font-bold text-slate-800 mb-6">Badges</h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {earnedBadges.map((id) => (
+            <div key={id} className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+              <span className="text-3xl">{BADGES[id].icon}</span>
+              <div>
+                <p className="text-sm font-semibold text-amber-800">{BADGES[id].label}</p>
+                <p className="mt-0.5 text-xs text-amber-700">{BADGES[id].description}</p>
               </div>
             </div>
           ))}
-        </div>
-      </div>
-
-      <div className="mt-8 rounded-[2rem] border border-blue-200 bg-gradient-to-r from-white to-blue-50 p-8 shadow-sm">
-        <h2 className="text-2xl font-bold text-slate-800">Your learning insights</h2>
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
-          <div>
-            <p className="text-xs uppercase tracking-[0.24em] text-slate-600 font-medium">Next to start</p>
-            <p className="mt-2 font-semibold text-indigo-700">NIST CSF Fundamentals</p>
-            <p className="mt-1 text-sm text-slate-600">Beginner • 12 minutes</p>
-          </div>
-          <div>
-            <p className="text-xs uppercase tracking-[0.24em] text-slate-600 font-medium">Almost done</p>
-            <p className="mt-2 font-semibold text-slate-800">ISO 27002 Essentials</p>
-            <p className="mt-1 text-sm text-slate-600">72% complete • 8 minutes left</p>
-          </div>
-          <div>
-            <p className="text-xs uppercase tracking-[0.24em] text-slate-600 font-medium">Just completed</p>
-            <p className="mt-2 font-semibold text-slate-800">Risk Assessment Canvas</p>
-            <p className="mt-1 text-sm text-slate-600">100% • Certificate earned ✨</p>
-          </div>
+          {lockedBadges.map((id) => (
+            <div key={id} className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 opacity-60">
+              <span className="text-3xl grayscale">{BADGES[id].icon}</span>
+              <div>
+                <p className="text-sm font-semibold text-slate-600">{BADGES[id].label}</p>
+                <p className="mt-0.5 text-xs text-slate-400">{BADGES[id].description}</p>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </KnowledgeShell>

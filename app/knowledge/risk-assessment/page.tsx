@@ -3,6 +3,7 @@
 import { useState } from "react";
 import KnowledgeShell from "@/components/KnowledgeShell";
 import HowToUse from "@/components/HowToUse";
+import MarkComplete from "@/components/gamification/MarkComplete";
 
 const STEPS = [
   {
@@ -382,6 +383,7 @@ export default function RiskAssessmentCanvas() {
           </table>
         </div>
       </div>
+      <MarkComplete moduleId="risk-assessment" label="Risk Assessment Canvas" />
     </KnowledgeShell>
   );
 }

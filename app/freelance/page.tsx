@@ -254,15 +254,17 @@ export default function FiverrPage() {
                   <input type="number" step="0.1" min="0" max="5" value={perfForm.rating || ""} onChange={(e) => setPerfForm((f) => ({ ...f, rating: parseFloat(e.target.value) || 0 }))}
                     placeholder="4.8" className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-indigo-400 focus:outline-none" />
                 </div>
-                {[
-                  { key: "views",   label: "Impressions / Views" },
-                  { key: "clicks",  label: "Clicks" },
-                  { key: "orders",  label: "Orders Received" },
-                  { key: "revenue", label: "Revenue (USD)" },
-                ].map(({ key, label }) => (
+                {(
+                  [
+                    { key: "views",   label: "Impressions / Views" },
+                    { key: "clicks",  label: "Clicks" },
+                    { key: "orders",  label: "Orders Received" },
+                    { key: "revenue", label: "Revenue (USD)" },
+                  ] as const
+                ).map(({ key, label }) => (
                   <div key={key}>
                     <label className="block text-xs font-semibold text-slate-500 mb-1">{label}</label>
-                    <input type="number" min="0" value={(perfForm as Record<string, number>)[key] || ""}
+                    <input type="number" min="0" value={perfForm[key] || ""}
                       onChange={(e) => setPerfForm((f) => ({ ...f, [key]: parseFloat(e.target.value) || 0 }))}
                       placeholder="0" className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-indigo-400 focus:outline-none" />
                   </div>
@@ -382,10 +384,10 @@ export default function FiverrPage() {
                 {(["basic", "standard", "premium"] as const).map((tier) => (
                   <div key={tier} className="rounded-xl border border-slate-200 bg-white p-3 space-y-2">
                     <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{tier}</p>
-                    <input value={(gigForm as Record<string, string>)[`${tier}Price`]}
+                    <input value={gigForm[`${tier}Price`]}
                       onChange={(e) => setGigForm((f) => ({ ...f, [`${tier}Price`]: e.target.value }))}
                       placeholder="Price (USD)" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-indigo-400 focus:outline-none" />
-                    <input value={(gigForm as Record<string, string>)[`${tier}Delivery`]}
+                    <input value={gigForm[`${tier}Delivery`]}
                       onChange={(e) => setGigForm((f) => ({ ...f, [`${tier}Delivery`]: e.target.value }))}
                       placeholder="Delivery (days)" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-indigo-400 focus:outline-none" />
                   </div>
@@ -446,8 +448,8 @@ export default function FiverrPage() {
                             {(["basic", "standard", "premium"] as const).map((tier) => (
                               <div key={tier} className="rounded-xl border border-slate-200 bg-white p-3 text-center">
                                 <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{tier}</p>
-                                <p className="text-lg font-bold text-indigo-700 mt-1">${(gig as Record<string, string>)[`${tier}Price`] || "—"}</p>
-                                <p className="text-xs text-slate-400">{(gig as Record<string, string>)[`${tier}Delivery`]}d</p>
+                                <p className="text-lg font-bold text-indigo-700 mt-1">${gig[`${tier}Price`] || "—"}</p>
+                                <p className="text-xs text-slate-400">{gig[`${tier}Delivery`]}d</p>
                               </div>
                             ))}
                           </div>

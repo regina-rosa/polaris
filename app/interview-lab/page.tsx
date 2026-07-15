@@ -1,8 +1,10 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import KnowledgeShell from "@/components/KnowledgeShell";
 import HowToUse from "@/components/HowToUse";
+import { usePersistedState } from "@/lib/usePersistedState";
+import { STORAGE_KEYS, awardXP, grantBadgeExternal, recordQuizStreak } from "@/lib/gamification";
 
 type Difficulty = "Beginner" | "Intermediate" | "Advanced";
 type Category =
@@ -361,12 +363,175 @@ const CAT_ICON: Record<Category, string> = {
   Technical: "💻",
 };
 
+// ─── QUIZ SPRINT ────────────────────────────────────────────────────────────
+
+function shuffle<T>(arr: T[]): T[] {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+const QUIZ_ROUND_SIZE = 10;
+const QUIZ_TIME_LIMIT = 20;
+
+function QuizSprint({ pool, onExit }: { pool: Question[]; onExit: () => void }) {
+  const [queue] = useState<Question[]>(() => shuffle(pool).slice(0, Math.min(QUIZ_ROUND_SIZE, pool.length)));
+  const [index, setIndex] = useState(0);
+  const [revealed, setRevealed] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(QUIZ_TIME_LIMIT);
+  const [streak, setStreak] = useState(0);
+  const [bestStreak, setBestStreak] = useState(0);
+  const [correctCount, setCorrectCount] = useState(0);
+  const [finished, setFinished] = useState(false);
+  const [xpEarned, setXpEarned] = useState(0);
+
+  const current = queue[index];
+
+  useEffect(() => {
+    if (revealed || finished || timeLeft <= 0) return;
+    const t = setTimeout(() => setTimeLeft((s) => s - 1), 1000);
+    return () => clearTimeout(t);
+  }, [timeLeft, revealed, finished]);
+
+  useEffect(() => {
+    setTimeLeft(QUIZ_TIME_LIMIT);
+    setRevealed(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index]);
+
+  function grade(gotIt: boolean) {
+    const nextStreak = gotIt ? streak + 1 : 0;
+    setStreak(nextStreak);
+    setBestStreak((b) => Math.max(b, nextStreak));
+    if (gotIt) setCorrectCount((c) => c + 1);
+
+    if (index + 1 >= queue.length) {
+      const finalCorrect = correctCount + (gotIt ? 1 : 0);
+      const finalBest = Math.max(bestStreak, nextStreak);
+      let xp = finalCorrect * 5;
+      if (finalBest >= 10) xp += 25;
+      else if (finalBest >= 5) xp += 10;
+      setXpEarned(xp);
+      awardXP(`quiz-sprint-${Date.now()}-${Math.random().toString(36).slice(2)}`, xp);
+      recordQuizStreak(finalBest);
+      setFinished(true);
+    } else {
+      setIndex((i) => i + 1);
+    }
+  }
+
+  if (finished) {
+    const accuracy = Math.round((correctCount / queue.length) * 100);
+    return (
+      <div className="mt-8 rounded-2xl border border-indigo-200 bg-white p-8 text-center shadow-sm">
+        <p className="text-5xl">🏆</p>
+        <h2 className="mt-3 text-2xl font-bold text-slate-800">Round Complete!</h2>
+        <div className="mt-6 grid grid-cols-3 gap-4">
+          <div>
+            <p className="text-3xl font-bold text-indigo-600">{correctCount}/{queue.length}</p>
+            <p className="text-xs text-slate-500">Correct</p>
+          </div>
+          <div>
+            <p className="text-3xl font-bold text-indigo-600">{accuracy}%</p>
+            <p className="text-xs text-slate-500">Accuracy</p>
+          </div>
+          <div>
+            <p className="text-3xl font-bold text-indigo-600">{bestStreak}</p>
+            <p className="text-xs text-slate-500">Best Streak</p>
+          </div>
+        </div>
+        <p className="mt-6 text-lg font-semibold text-green-600">+{xpEarned} XP earned</p>
+        <div className="mt-6 flex justify-center gap-3">
+          <button
+            onClick={onExit}
+            className="rounded-full border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+          >
+            Back to Flashcards
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-8 space-y-5">
+      <div className="flex items-center justify-between rounded-2xl border border-indigo-200 bg-white p-4 shadow-sm">
+        <div className="flex items-center gap-3">
+          <span className="rounded-full bg-indigo-600 px-3 py-1 text-xs font-bold text-white">
+            Question {index + 1}/{queue.length}
+          </span>
+          <span className="rounded-full bg-orange-50 px-3 py-1 text-xs font-semibold text-orange-600">
+            🔥 Streak {streak}
+          </span>
+        </div>
+        <span
+          className={`rounded-full px-3 py-1 text-xs font-bold ${
+            timeLeft <= 5 ? "bg-red-100 text-red-600" : "bg-slate-100 text-slate-600"
+          }`}
+        >
+          ⏱ {timeLeft}s
+        </span>
+      </div>
+
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-500">
+            {CAT_ICON[current.category]} {current.category}
+          </span>
+          <span className={`rounded-full border px-2 py-0.5 text-xs font-semibold ${DIFFICULTY_COLOR[current.difficulty]}`}>
+            {current.difficulty}
+          </span>
+        </div>
+        <p className="mt-4 text-lg font-semibold text-slate-800">{current.question}</p>
+
+        {!revealed ? (
+          <button
+            onClick={() => setRevealed(true)}
+            className="mt-5 rounded-full bg-indigo-600 px-6 py-3 text-sm font-semibold text-white hover:bg-indigo-700"
+          >
+            Reveal Answer
+          </button>
+        ) : (
+          <div className="mt-5 space-y-4">
+            <div className="rounded-xl bg-indigo-50 p-4 text-sm leading-7 text-slate-700">{current.answer}</div>
+            <p className="text-sm font-semibold text-slate-600">Did you get it right?</p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => grade(true)}
+                className="flex-1 rounded-full bg-green-500 px-5 py-3 text-sm font-semibold text-white hover:bg-green-600"
+              >
+                ✅ Got it
+              </button>
+              <button
+                onClick={() => grade(false)}
+                className="flex-1 rounded-full bg-red-500 px-5 py-3 text-sm font-semibold text-white hover:bg-red-600"
+              >
+                ❌ Missed it
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <button onClick={onExit} className="text-xs text-slate-400 underline hover:text-slate-600">
+        Exit Quiz Sprint
+      </button>
+    </div>
+  );
+}
+
+// ─── MAIN COMPONENT ─────────────────────────────────────────────────────────
+
 export default function InterviewLab() {
   const [activeCategory, setActiveCategory] = useState<Category | "All">("All");
   const [activeDifficulty, setActiveDifficulty] = useState<Difficulty | "All">("All");
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
-  const [known, setKnown] = useState<Record<string, boolean>>({});
+  const [known, setKnown] = usePersistedState<Record<string, boolean>>(STORAGE_KEYS.interviewKnown, {});
   const [reviewMode, setReviewMode] = useState(false);
+  const [quizMode, setQuizMode] = useState(false);
   const [search, setSearch] = useState("");
 
   const filtered = useMemo(() => {
@@ -393,7 +558,12 @@ export default function InterviewLab() {
   }
 
   function toggleKnown(id: string) {
-    setKnown((prev) => ({ ...prev, [id]: !prev[id] }));
+    const next = { ...known, [id]: !known[id] };
+    if (next[id]) {
+      awardXP(`interview-${id}`, 12);
+      if (QUESTIONS.every((q) => next[q.id])) grantBadgeExternal("interview-ready");
+    }
+    setKnown(next);
     setRevealed((prev) => ({ ...prev, [id]: false }));
   }
 
@@ -430,6 +600,12 @@ export default function InterviewLab() {
           </div>
           <div className="flex items-center gap-3">
             <button
+              onClick={() => setQuizMode(true)}
+              className="rounded-full bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:from-amber-600 hover:to-orange-600"
+            >
+              🎮 Quiz Sprint
+            </button>
+            <button
               onClick={() => setReviewMode((p) => !p)}
               className={`rounded-full px-4 py-2 text-xs font-semibold transition-all ${reviewMode ? "bg-indigo-600 text-white" : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"}`}
             >
@@ -451,6 +627,12 @@ export default function InterviewLab() {
         </div>
       </div>
 
+      {quizMode && (
+        <QuizSprint pool={filtered.length >= 3 ? filtered : QUESTIONS} onExit={() => setQuizMode(false)} />
+      )}
+
+      {!quizMode && (
+      <>
       {/* ── Filters ── */}
       <div className="mt-5 space-y-3">
         <div className="flex flex-wrap gap-2">
@@ -590,6 +772,8 @@ export default function InterviewLab() {
           </div>
         )}
       </div>
+      </>
+      )}
     </KnowledgeShell>
   );
 }

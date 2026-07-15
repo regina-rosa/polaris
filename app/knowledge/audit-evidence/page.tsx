@@ -3,6 +3,7 @@
 import { useState } from "react";
 import KnowledgeShell from "@/components/KnowledgeShell";
 import HowToUse from "@/components/HowToUse";
+import MarkComplete from "@/components/gamification/MarkComplete";
 
 const EVIDENCE_TYPES = [
   {
@@ -335,6 +336,7 @@ export default function AuditEvidenceWorkflow() {
           ))}
         </div>
       </div>
+      <MarkComplete moduleId="audit-evidence" label="Audit Evidence Workflow" />
     </KnowledgeShell>
   );
 }

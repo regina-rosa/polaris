@@ -3,6 +3,7 @@
 import { useState } from "react";
 import KnowledgeShell from "@/components/KnowledgeShell";
 import HowToUse from "@/components/HowToUse";
+import MarkComplete from "@/components/gamification/MarkComplete";
 
 type Domain = {
   id: string;
@@ -472,6 +473,7 @@ export default function ISO27002() {
           ))}
         </div>
       </div>
+      <MarkComplete moduleId="iso27002" label="ISO 27002 Essentials" />
     </KnowledgeShell>
   );
 }

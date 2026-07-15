@@ -3,6 +3,8 @@
 import { useState, useMemo } from "react";
 import KnowledgeShell from "@/components/KnowledgeShell";
 import HowToUse from "@/components/HowToUse";
+import { usePersistedState } from "@/lib/usePersistedState";
+import { STORAGE_KEYS, awardXP, grantBadgeExternal } from "@/lib/gamification";
 
 // ─── CASE STUDY DATA ────────────────────────────────────────────────────────
 
@@ -450,12 +452,17 @@ function openReport(
 // ─── MAIN COMPONENT ─────────────────────────────────────────────────────────
 
 export default function AuditSimulation() {
-  const [step, setStep] = useState(1);
-  const [risks, setRisks] = useState<Risk[]>(INITIAL_RISKS);
-  const [controlStatus, setControlStatus] = useState<Record<string, ControlStatus>>({});
-  const [controlNotes, setControlNotes] = useState<Record<string, string>>({});
-  const [evidenceStatus, setEvidenceStatus] = useState<Record<string, EvidenceStatus>>({});
+  const [step, setStep] = usePersistedState<number>(STORAGE_KEYS.simStep, 1);
+  const [risks, setRisks] = usePersistedState<Risk[]>(STORAGE_KEYS.simRisks, INITIAL_RISKS);
+  const [controlStatus, setControlStatus] = usePersistedState<Record<string, ControlStatus>>(STORAGE_KEYS.simControls, {});
+  const [controlNotes, setControlNotes] = usePersistedState<Record<string, string>>(STORAGE_KEYS.simNotes, {});
+  const [evidenceStatus, setEvidenceStatus] = usePersistedState<Record<string, EvidenceStatus>>(STORAGE_KEYS.simEvidence, {});
   const [editingRisk, setEditingRisk] = useState<string | null>(null);
+
+  function goToStep(n: number) {
+    awardXP(`sim-step-${n}`, 30);
+    setStep(n);
+  }
 
   const complianceRate = useMemo(() => calcComplianceRate(controlStatus), [controlStatus]);
   const criticalOpen = useMemo(
@@ -584,7 +591,7 @@ export default function AuditSimulation() {
           </div>
 
           <button
-            onClick={() => setStep(2)}
+            onClick={() => goToStep(2)}
             className="rounded-full bg-indigo-600 px-6 py-3 text-sm font-semibold text-white hover:bg-indigo-700"
           >
             Lanjut ke Risk Assessment →
@@ -710,7 +717,7 @@ export default function AuditSimulation() {
             <button onClick={() => setStep(1)} className="rounded-full border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-50">
               ← Back
             </button>
-            <button onClick={() => setStep(3)} className="rounded-full bg-indigo-600 px-6 py-3 text-sm font-semibold text-white hover:bg-indigo-700">
+            <button onClick={() => goToStep(3)} className="rounded-full bg-indigo-600 px-6 py-3 text-sm font-semibold text-white hover:bg-indigo-700">
               Lanjut ke Control Assessment →
             </button>
           </div>
@@ -793,7 +800,7 @@ export default function AuditSimulation() {
             <button onClick={() => setStep(2)} className="rounded-full border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-50">
               ← Back
             </button>
-            <button onClick={() => setStep(4)} className="rounded-full bg-indigo-600 px-6 py-3 text-sm font-semibold text-white hover:bg-indigo-700">
+            <button onClick={() => goToStep(4)} className="rounded-full bg-indigo-600 px-6 py-3 text-sm font-semibold text-white hover:bg-indigo-700">
               Lanjut ke Evidence Collection →
             </button>
           </div>
@@ -873,7 +880,7 @@ export default function AuditSimulation() {
             <button onClick={() => setStep(3)} className="rounded-full border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-50">
               ← Back
             </button>
-            <button onClick={() => setStep(5)} className="rounded-full bg-indigo-600 px-6 py-3 text-sm font-semibold text-white hover:bg-indigo-700">
+            <button onClick={() => goToStep(5)} className="rounded-full bg-indigo-600 px-6 py-3 text-sm font-semibold text-white hover:bg-indigo-700">
               Lanjut ke Generate Report →
             </button>
           </div>
@@ -972,7 +979,11 @@ export default function AuditSimulation() {
               ← Back
             </button>
             <button
-              onClick={() => openReport(risks, controlStatus, evidenceStatus, controlNotes)}
+              onClick={() => {
+                openReport(risks, controlStatus, evidenceStatus, controlNotes);
+                awardXP("sim-report-generated", 100);
+                grantBadgeExternal("audit-sim-graduate");
+              }}
               className="rounded-full bg-indigo-600 px-8 py-3 text-sm font-semibold text-white shadow-lg hover:bg-indigo-700 active:scale-95 transition-transform"
             >
               📄 Generate Audit Report

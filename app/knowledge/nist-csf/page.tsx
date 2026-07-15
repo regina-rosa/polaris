@@ -3,6 +3,7 @@
 import { useState } from "react";
 import KnowledgeShell from "@/components/KnowledgeShell";
 import HowToUse from "@/components/HowToUse";
+import MarkComplete from "@/components/gamification/MarkComplete";
 
 type FunctionData = {
   id: string;
@@ -346,6 +347,7 @@ export default function NISTCSFPage() {
           ))}
         </div>
       </div>
+      <MarkComplete moduleId="nist-csf" label="NIST CSF Fundamentals" />
     </KnowledgeShell>
   );
 }
